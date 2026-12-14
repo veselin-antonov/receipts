@@ -25,6 +25,15 @@ Releases up to 0.0.6 were separate; their notes are in
   `make preview` fills the preview database from production
   (`scripts/db-copy.sh`, read-only on the source)
 
+### API
+
+- **Spring AI 2.1.0 GA on Spring Boot 4.2.0** (from the 2.1.0-M1 milestone on
+  Boot 4.1.2), with Gradle 9.9.3. The requests sent to OpenAI are unchanged
+  ([ADR-0008](docs/adr/0008-spring-ai-2.1-milestone.md), Outcome)
+- Problem details no longer carry an `instance` member: Spring Framework 7.1
+  stopped filling it with the request path. Clients key off `error`, which is
+  unchanged
+
 ### Removed
 
 - `api/docker-compose.yml`, the old api repository's deployment file

@@ -1,6 +1,6 @@
 # ADR-0008 — Spring AI on the 2.1 milestone line, ahead of its release
 
-- **Status:** accepted
+- **Status:** accepted; exit condition met 2026-12-14 (see Outcome)
 - **Date:** 2026-09-25
 
 ## Context
@@ -107,3 +107,13 @@ Until then:
   which ADR-0006 wanted in order to see why a receipt parsed badly, come with it.
 - Spring AI's structured-output schema is now part of what a dependency bump can
   change, so it is pinned by a test rather than assumed.
+
+## Outcome
+
+2026-12-14: moved to **Spring AI 2.1.0 GA** on **Spring Boot 4.2.0**, the Boot
+line it is built against, which ends the version skew above.
+
+The request-capture diff found no change: the Chat Completions requests for
+both the text and the vision path carry the same JSON as on 2.1.0-M1 with
+Boot 4.1.2 (bodies compared with keys sorted). With neither the prompt nor
+the protocol changed, no harness run was needed under the rule above.
