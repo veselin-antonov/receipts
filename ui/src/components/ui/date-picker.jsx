@@ -20,14 +20,18 @@ export function DatePicker({
   ...props
 }) {
   const [date, setDate] = useState();
+  const [open, setOpen] = useState(false);
 
   const handleSelect = (date) => {
     setDate(date);
     onSelect(date);
+    // Close once a day is picked, so the calendar doesn't keep covering the
+    // rest of the form (D20).
+    setOpen(false);
   };
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           variant={'outline'}
