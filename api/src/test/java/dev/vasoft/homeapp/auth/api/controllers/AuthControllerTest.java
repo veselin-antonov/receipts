@@ -115,7 +115,6 @@ class AuthControllerTest {
             .andExpect(status().isForbidden())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
             .andExpect(jsonPath("$.status").value(403))
-            .andExpect(jsonPath("$.instance").value("/api/auth/token"))
             .andExpect(jsonPath("$.error").value(AuthControllerAdvice.ACCOUNT_NOT_VERIFIED))
             // The limited cookie is what authorises resending the verification e-mail
             .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString(JwtCookieFilter.JWT_COOKIE + "=token-value")));

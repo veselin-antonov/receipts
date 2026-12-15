@@ -59,7 +59,6 @@ Content-Type: application/problem+json
   "title": "Account Not Verified",
   "status": 403,
   "detail": "The account's e-mail address has not been verified yet.",
-  "instance": "/api/auth/token",
   "error": "ACCOUNT_NOT_VERIFIED"
 }
 ```
