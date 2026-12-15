@@ -17,6 +17,11 @@ Releases up to 0.0.6 were separate; their notes are in
   request, and the rules for each layer) replace the out-of-date Copilot files
   in `.github/instructions/`. Pull requests get a template, and a `PR title`
   check requires `<type>: <CODE> <summary>`
+- **ui toolchain:** ESLint 10 (typescript-eslint and `@eslint-react` replace
+  eslint-plugin-react; Prettier runs on its own), the React Compiler through
+  `@vitejs/plugin-react` 6, a strict TypeScript setup with `npm run typecheck`
+  in CI, React Router 8, Vitest 5, jsdom 31, tailwind-merge 3 and lucide 1.
+  Development needs Node 22.22 or newer
 - **Production runs a release:** `deploy/compose.yaml` pins `receipts-api` and
   `receipts-ui` to `0.1.0` and publishes only the ui, on 7820; the api and
   MongoDB are internal, with healthchecks, `restart: unless-stopped`,

@@ -1,11 +1,37 @@
 # ui
 
-React 19 and Vite, in plain JavaScript (JSX): no TypeScript. Versions and
-scripts live in `package.json`; before a PR run `npm test`, `npm run lint` and
-`npm run format:check`.
+React 19 and Vite 8, with React Router 8 and Tailwind 4. Versions and scripts
+live in `package.json`; before a PR run `npm test`, `npm run lint`,
+`npm run typecheck` and `npm run format:check`.
 
 Visual and interaction rules for screens are not settled yet; follow the
 existing components until they are.
+
+## Language
+
+- New files are TypeScript (`.ts`, `.tsx`), checked strictly by `tsc`
+  (TypeScript 7). Existing `.js`/`.jsx` files are converted as a separate
+  piece of work; leave them as they are unless you are converting them.
+- `typescript` in `package.json` is an alias for TypeScript 6, which only
+  typescript-eslint uses: TypeScript 7 has no API for tools yet. Do not
+  replace it with plain `typescript@7`.
+- Do not add `any` or `@ts-ignore` to get past an error; narrow the type or
+  fix the code.
+
+## React
+
+- The [React Compiler](https://react.dev/learn/react-compiler) memoizes
+  components and hooks at build time. Do not add `useMemo`, `useCallback` or
+  `memo` for performance; the react-hooks lint rules report code the compiler
+  cannot optimise, so fix what they report rather than disable them.
+- Follow [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect):
+  derive values during render instead of syncing state in an effect.
+- React 19 style: `ref` is a prop (no `forwardRef`), `use(Context)` rather
+  than `useContext`, and `<Context value>` rather than `<Context.Provider>`.
+- Declare components at module level, never inside another component or
+  inline in props.
+- Lint is ESLint 10 with typescript-eslint, `@eslint-react`, react-hooks and
+  the Vitest and TanStack Query plugins. Formatting is Prettier's alone.
 
 ## Layout
 
@@ -44,3 +70,5 @@ React Hook Form with a Zod schema and the field wrappers in
 
 Test behaviour through the rendered component, with Testing Library queries by
 role or label, and mock at `fetch`, not at the hook or the API module.
+Vitest 5 clears mocks between tests, and an `expect(...).resolves` or
+`.rejects` must be awaited.

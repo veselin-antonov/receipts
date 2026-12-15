@@ -21,11 +21,13 @@ This README intentionally references backend endpoints but does not duplicate ba
 
 - Vite
 - React 19
-- React Router 7
+- React Router 8
+- React Compiler (through `@vitejs/plugin-react` and Babel)
+- TypeScript, strict (new files; existing JSX is converted later)
 - Tailwind CSS 4
 - shadcn/Radix-style UI primitives
 - Vitest + Testing Library
-- ESLint + Prettier
+- ESLint 10 (typescript-eslint, @eslint-react, react-hooks) + Prettier
 
 ## Local setup
 
@@ -50,7 +52,7 @@ npm run build
 Run tests:
 
 ```bash
-npm test -- --run
+npm test
 ```
 
 Lint:
@@ -127,18 +129,12 @@ Keep endpoint contracts in [`docs/API_CONTRACTS.md`](../docs/API_CONTRACTS.md) a
 ## Verification before committing UI changes
 
 ```bash
-npm test -- --run
+npm test
 npm run lint
+npm run typecheck
+npm run format:check
 npm run build
-git diff --check
 ```
 
-Latest verified result in this branch:
+Lint warnings are allowed but should not grow; CI fails only on errors.
 
-- Tests: 8 files passed, 30 tests passed.
-- Lint: 0 errors, 4 Fast Refresh warnings.
-- Build: Vite build completed.
-
-## Known lint warnings
-
-Current warnings are from `react-refresh/only-export-components` in shared UI/auth files. They are not build blockers, but can be cleaned up later by moving constants/helpers out of component modules.

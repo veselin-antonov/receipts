@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from 'react';
+import { createContext, use, useCallback, useEffect, useState } from 'react';
 
 import { API_URL } from '@/lib/utils';
 
@@ -54,7 +48,7 @@ const requestAuthStatus = async () => {
 const AuthContext = createContext();
 
 export function useAuth() {
-  return useContext(AuthContext);
+  return use(AuthContext);
 }
 
 // Auth status enum
@@ -181,5 +175,5 @@ export const AuthProvider = ({ children }) => {
     requestAuthStatus().then(applyAuthStatus);
   }, [applyAuthStatus]);
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext value={value}>{children}</AuthContext>;
 };

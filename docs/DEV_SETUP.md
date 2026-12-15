@@ -30,7 +30,7 @@ tail -f dev.log
 | `setup` | `scripts/dev-setup.sh`: prerequisites, keys, the root `.env`, `npm ci` |
 | `dev` | `scripts/dev.sh`: starts MongoDB and MailHog, then `bootRun` (7802) and vite (7800) in the foreground, output interleaved and prefixed `[api]` / `[ui]`. Ctrl-C, or either one exiting, stops both; the containers keep running |
 | `down` | stops the dev and preview containers; the data stays |
-| `test` | the api's `./gradlew test`, then the ui's lint, format check and tests |
+| `test` | the api's `./gradlew test`, then the ui's lint, type check, format check and tests |
 | `e2e` | `e2e/run.sh` ([below](#end-to-end-smoke)) |
 | `preview PR=<n>` | `scripts/preview.sh`: that pull request's images at `receipts-test.vasoft.dev` ([below](#testing-a-pull-request-on-its-preview-images)) |
 | `db-restore` | `scripts/db-restore.sh` ([Restoring the backups](#restoring-the-backups)) |
@@ -47,7 +47,7 @@ already set, and the only tracked file it touches is `gradlew`'s executable bit.
 
 | Step | What the script does |
 |---|---|
-| Prerequisite audit | Checks java 25, node (the major in `.nvmrc`, at least 22.12), docker, openssl, tesseract and its `eng`/`bul` language data; reports what is missing instead of guessing |
+| Prerequisite audit | Checks java 25, node (the major in `.nvmrc`, at least 22.22), docker, openssl, tesseract and its `eng`/`bul` language data; reports what is missing instead of guessing |
 | `gradlew` | Sets the executable bit if a checkout lost it |
 | JWT keys | Generates a PKCS#8 RSA keypair into the gitignored `api/certs/`, outside the resources tree so it never reaches the jar |
 | `.env` | Writes the root `.env` with the variables `application.yaml` has no default for, plus Linux overrides for the OCR paths that `application-dev.yaml` defaults to Windows locations. An `api/.env` from an older checkout is moved there, its old default ports switched to 7800/7802 |

@@ -16,10 +16,10 @@ down:
 	docker compose -f compose.dev.yaml down
 	docker compose -f compose.preview.yaml down
 
-# The api's tests, and the ui's lint, format check and tests
+# The api's tests, and the ui's lint, type check, format check and tests
 test:
 	cd api && ./gradlew test --console=plain
-	cd ui && npm run lint && npm run format:check && npm test
+	cd ui && npm run lint && npm run typecheck && npm run format:check && npm test
 
 # Both images end to end under Playwright; see e2e/run.sh for its variables
 e2e:
