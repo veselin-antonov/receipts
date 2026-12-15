@@ -1,10 +1,9 @@
 # Working in this repository
 
 Receipts is a personal grocery price tracker: an `api/` (Spring Boot) and a
-`ui/` (React) in one repository. Domain words are defined in `CONTEXT.md`; use
-them in code, tests and PRs. Layer rules are in `api/CLAUDE.md` and
-`ui/CLAUDE.md`. Setup and commands are in `docs/DEV_SETUP.md` (`make setup`,
-`make dev`, `make test`); deployment is in `deploy/README.md`.
+`ui/` (React) in one repository. Name classes, fields, tests and PRs with the
+terms in `CONTEXT.md`, the domain glossary. Setup and commands are in
+`docs/DEV_SETUP.md`; deployment is in `deploy/README.md`.
 
 ## The repository is public
 
@@ -39,10 +38,9 @@ SPEC section numbers (`F2.0a`, `§9.5`) are spec sections, not Dart items.
 3. Title the PR `<type>: <CODE> <summary>`, a Conventional Commits type then
    the item code: `feat: F12 Search-first landing page`,
    `chore: C3 C15 Spring AI 2.1.0 GA`. CI checks this format.
-4. Fill in `.github/pull_request_template.md`: `Fixes F12` with the Dart link,
-   what changed, how it was tested.
-5. When `master` moves, rebase the branch onto it. Never merge `master` into a
-   PR branch. `master` is protected; the maintainer merges.
+4. Fill in the PR template, starting with `Fixes F12` and the Dart link.
+5. When `master` moves, rebase the branch onto it; a merge of `master` into the
+   branch is never the fix. The maintainer merges.
 
 ## Done means
 
