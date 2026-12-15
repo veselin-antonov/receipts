@@ -96,8 +96,8 @@ class PurchaseServiceTest {
         ReqPurchase request = new ReqPurchase(null, "Coca Cola Zero", null, "Billa",
             2.50, null, LocalDate.of(2026, 3, 7), 1.0, QuantityUnit.PIECE, 0.0);
 
-        when(productRepository.findFirstByCanonicalName("Coca Cola Zero")).thenReturn(Optional.empty());
-        when(storesRepository.findFirstByCanonicalName("Billa")).thenReturn(Optional.empty());
+        when(productRepository.findByNormalizedCanonicalName("coca cola zero")).thenReturn(List.of());
+        when(storesRepository.findFirstByNormalizedCanonicalName("billa")).thenReturn(Optional.empty());
         when(productRepository.save(any(Product.class))).thenAnswer(invocation -> {
             Product product = invocation.getArgument(0);
             product.setId(new ObjectId());

@@ -8,6 +8,4 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 public interface StoresRepository extends MongoRepository<Store, ObjectId> {
 
     Optional<Store> findFirstByNormalizedCanonicalName(String normalizedCanonicalName);
-
-    Optional<Store> findFirstByCanonicalName(String canonicalName);
 }
