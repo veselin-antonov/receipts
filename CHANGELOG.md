@@ -12,6 +12,11 @@ Releases up to 0.0.6 were separate; their notes are in
 
 ### Repository
 
+- **Guidelines for coding agents:** `CONTEXT.md` (the domain glossary) and
+  `CLAUDE.md`, `api/CLAUDE.md`, `ui/CLAUDE.md` (how a task becomes a pull
+  request, and the rules for each layer) replace the out-of-date Copilot files
+  in `.github/instructions/`. Pull requests get a template, and a `PR title`
+  check requires `<type>: <CODE> <summary>`
 - **Production runs a release:** `deploy/compose.yaml` pins `receipts-api` and
   `receipts-ui` to `0.1.0` and publishes only the ui, on 7820; the api and
   MongoDB are internal, with healthchecks, `restart: unless-stopped`,
