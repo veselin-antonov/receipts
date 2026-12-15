@@ -534,6 +534,13 @@ Success response shape:
 }
 ```
 
+Product and store:
+- a submitted `productId` or `storeId` wins over the name
+- without an id, the name is looked up in normalized form (case, accents,
+  punctuation and spacing ignored), the same way a scan matches it, so
+  `"LIDL"` links to an existing `"Lidl"`. Only a name with no normalized match
+  creates a new product or store, under the name as sent
+
 Money and dates:
 - responses carry `priceEur` and `discountAmountEur` as plain numbers at full
   precision, converted from the currency the purchase was paid in at the fixed

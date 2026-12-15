@@ -38,6 +38,10 @@ Releases up to 0.0.6 were separate; their notes are in
 - Problem details no longer carry an `instance` member: Spring Framework 7.1
   stopped filling it with the request path. Clients key off `error`, which is
   unchanged
+- **Typing a store or product by hand no longer creates a duplicate:** manual
+  entry looks the name up in normalized form, as scanning does, so "LIDL" or
+  "lidl " links to the existing "Lidl". A new store or product keeps the name
+  as typed
 
 ### Removed
 

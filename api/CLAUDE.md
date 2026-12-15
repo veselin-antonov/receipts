@@ -43,8 +43,8 @@ branches on (see `BarcodeControllerAdvice`).
 Names are compared only in normalized form
 (`NormalizationService.normalizeStoreName` / `normalizeProductName`) and ranked
 only with `common/matching/TokenSetScorer`. Look stores and products up by
-their normalized name, including where existing code
-(`PurchaseService.resolveStore`, `resolveProduct`) still uses the raw one.
+their normalized name (`findFirstByNormalizedCanonicalName`,
+`findByNormalizedCanonicalName`), never the raw one.
 
 ## Tests
 

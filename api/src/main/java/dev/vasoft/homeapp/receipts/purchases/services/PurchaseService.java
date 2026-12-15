@@ -91,26 +91,36 @@ public class PurchaseService {
         return reqPurchase.currency() == null ? Currency.EUR : reqPurchase.currency();
     }
 
+    /**
+     * Looks a typed store name up by its normalized form, as scanning does, so
+     * "LIDL" links to an existing "Lidl" rather than creating a second store.
+     * A new store keeps the name as typed. A name with no letters or digits
+     * normalizes to "", which would match any other such store, so it is never
+     * looked up.
+     */
     private Store resolveStore(String storeName) {
-        Optional<Store> existingStore = storesRepository.findFirstByCanonicalName(storeName);
-        if (existingStore.isPresent()) {
-            return existingStore.get();
-        } else {
+        String normalizedName = NormalizationService.normalizeStoreName(storeName);
+        Optional<Store> existingStore = normalizedName.isEmpty()
+            ? Optional.empty()
+            : storesRepository.findFirstByNormalizedCanonicalName(normalizedName);
+        return existingStore.orElseGet(() -> {
             Store newStore = new Store(storeName);
-            newStore.setNormalizedCanonicalName(NormalizationService.normalizeStoreName(storeName));
+            newStore.setNormalizedCanonicalName(normalizedName);
             return storesRepository.save(newStore);
-        }
+        });
     }
 
+    /** Same as {@link #resolveStore}, for products. */
     private Product resolveProduct(String productName) {
-        Optional<Product> existingProduct = productRepository.findFirstByCanonicalName(productName);
-        if (existingProduct.isPresent()) {
-            return existingProduct.get();
-        } else {
+        String normalizedName = NormalizationService.normalizeProductName(productName);
+        Optional<Product> existingProduct = normalizedName.isEmpty()
+            ? Optional.empty()
+            : productRepository.findByNormalizedCanonicalName(normalizedName).stream().findFirst();
+        return existingProduct.orElseGet(() -> {
             Product newProduct = new Product(productName);
-            newProduct.setNormalizedCanonicalName(NormalizationService.normalizeProductName(productName));
+            newProduct.setNormalizedCanonicalName(normalizedName);
             return productRepository.save(newProduct);
-        }
+        });
     }
 
     public List<ResPurchase> registerPurchases(ObjectId userId, List<ReqPurchase> reqPurchases) {
