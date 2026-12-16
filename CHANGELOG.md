@@ -22,6 +22,12 @@ Releases up to 0.0.6 were separate; their notes are in
   `@vitejs/plugin-react` 6, a strict TypeScript setup with `npm run typecheck`
   in CI, React Router 8, Vitest 5, jsdom 31, tailwind-merge 3 and lucide 1.
   Development needs Node 22.22 or newer
+- **ui in TypeScript and TanStack Query:** every ui source file is strict
+  TypeScript, and server data goes through TanStack Query hooks
+  (`src/lib/queries.ts`) in place of the hand-written `useFetchResource` and
+  `usePaginatedResource`. Products and stores are fetched once and shared by
+  the purchase form and the receipt review, and saving purchases refetches
+  them. Tests mock the api with MSW
 - **Production runs a release:** `deploy/compose.yaml` pins `receipts-api` and
   `receipts-ui` to `0.1.0` and publishes only the ui, on 7820; the api and
   MongoDB are internal, with healthchecks, `restart: unless-stopped`,

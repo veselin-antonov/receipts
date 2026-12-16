@@ -9,9 +9,8 @@ existing components until they are.
 
 ## Language
 
-- New files are TypeScript (`.ts`, `.tsx`), checked strictly by `tsc`
-  (TypeScript 7). Existing `.js`/`.jsx` files are converted as a separate
-  piece of work; leave them as they are unless you are converting them.
+- All code is TypeScript (`.ts`, `.tsx`), checked strictly by `tsc`
+  (TypeScript 7); `tsconfig.app.json` does not allow JavaScript files.
 - `typescript` in `package.json` is an alias for TypeScript 6, which only
   typescript-eslint uses: TypeScript 7 has no API for tools yet. Do not
   replace it with plain `typescript@7`.
@@ -36,29 +35,41 @@ existing components until they are.
 
 ## Layout
 
-- `src/pages/`: one component per route, wired in `src/App.jsx`.
+- `src/pages/`: one component per route, wired in `src/App.tsx`.
 - `src/components/<area>/`: feature components; `src/components/ui/` holds the
   shadcn/ui primitives.
-- `src/lib/`: the API client, data hooks and formatting.
+- `src/lib/`: the API client (`api.ts`), the query hooks (`queries.ts`), the
+  wire types (`types.ts`) and formatting.
+- `src/test/`: the MSW server and render helpers for tests.
 - Tests sit beside the file they cover.
 - Internal imports use the `@/` alias (`@/lib/api`).
 
 ## Talking to the api
 
-- Every request goes through `apiFetchJson` in `src/lib/api.js`, or a hook
-  built on it, so credentials and the `ApiError` shape stay in one place. Some
-  components still call `fetch` directly; move them over when you touch them.
+- Server data goes through [TanStack Query](https://tanstack.com/query/latest):
+  a `useQuery` hook per resource and a `useMutation` per change, in
+  `src/lib/queries.ts` with their query keys. A request used by one component
+  only may be a `useMutation` there. Never copy server data into component
+  state, and never fetch in an effect.
+- Every request goes through `apiFetch` or `apiFetchJson` in `src/lib/api.ts`,
+  so credentials and the `ApiError` shape stay in one place. Never call
+  `fetch` directly.
+- A mutation that changes server data invalidates the queries it affects in
+  its `onSuccess` (saving a purchase refetches purchases, products and stores).
 - The browser carries auth as the HttpOnly `JWT` cookie, and `useAuth()` is the
-  only source of who is signed in. Tokens never go in storage or an
-  `Authorization` header.
-- On an error, branch on the ProblemDetail `error` code in the body (for
-  example `ACCOUNT_NOT_VERIFIED`), not on the HTTP status alone, and show the
+  only source of who is signed in. Its status is the `['auth', 'status']`
+  query: a login sets it, and a 401 from any other query clears it
+  (`src/lib/query-client.ts`), which sends the user to the login page. Tokens
+  never go in storage or an `Authorization` header.
+- On an error, branch on the ProblemDetail `error` code in the body
+  (`ApiError.code`, for example `ACCOUNT_NOT_VERIFIED`), not on the HTTP status
+  alone, and show the
   server's `detail` when there is one.
 
 ## Data and formatting
 
 The api sends full-precision EUR numbers (`priceEur`) and ISO `yyyy-MM-dd`
-dates. All display formatting and date conversion lives in `src/lib/format.js`:
+dates. All display formatting and date conversion lives in `src/lib/format.ts`:
 `formatEur` is the only place amounts are rounded, and `toIsoDate` builds every
 request date (`toISOString()` shifts the picked day to UTC).
 
@@ -70,6 +81,10 @@ React Hook Form with a Zod schema and the field wrappers in
 ## Tests
 
 Test behaviour through the rendered component, with Testing Library queries by
-role or label, and mock at `fetch`, not at the hook or the API module.
+role or label. Mock the api at the network with [MSW](https://mswjs.io): add
+handlers with `server.use(...)` from `src/test/server.ts` (shared ones are in
+`src/test/handlers.ts`), never by stubbing `fetch`, a hook or the API module.
+A request no handler answers fails the test. Render with `renderWithClient`
+from `src/test/render.tsx`, so each test has its own query cache.
 Mocks are cleared between tests (`clearMocks`), and an `expect(...).resolves` or
 `.rejects` must be awaited.
