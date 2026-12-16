@@ -1,9 +1,11 @@
+import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react-swc';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { defineConfig, loadEnv } from 'vite';
+import { loadEnv } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 // The repository root's .env, the one bootRun and compose.dev.yaml read. The
 // empty prefix loads every variable, for this file only: the browser bundle
@@ -23,6 +25,9 @@ const allowedHosts = (env.UI_ALLOWED_HOSTS || 'receipts-dev.vasoft.dev')
 export default defineConfig({
   plugins: [
     react(),
+    // React Compiler memoizes components and hooks at build time, so code
+    // needs no useMemo, useCallback or memo for performance.
+    babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
     visualizer({
       filename: './dist/stats.html',
@@ -41,6 +46,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/setupTests.js',
+    clearMocks: true,
   },
   server: {
     // The dev port block (ROADMAP M1b decision 21): vite 7800, the api 7802

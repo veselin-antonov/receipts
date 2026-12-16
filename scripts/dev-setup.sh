@@ -35,16 +35,19 @@ else
 fi
 $java_ok || MANUAL+=("sudo apt install openjdk-25-jdk   # Gradle toolchain targets Java 25")
 
-# Node: the major in .nvmrc (CI reads it too), at least 22.12, which vite and
-# Playwright need
+# Node: the major in .nvmrc (CI reads it too), and at least the minimum in
+# ui/package.json "engines", the one place that number is kept
 node_major="$(tr -dc '0-9' < "$root/.nvmrc" 2>/dev/null || true)"
 node_major="${node_major:-22}"
+node_min="$(grep -oE '"node": *">=[0-9.]+"' "$root/ui/package.json" | grep -oE '[0-9]+(\.[0-9]+)*' || true)"
+node_min="${node_min:-$node_major}"
+IFS=. read -r min_major min_minor _ <<<"$node_min"
 if command -v node >/dev/null 2>&1; then
   nv="$(node --version)"; nv="${nv#v}"
   IFS=. read -r n_major n_minor _ <<<"$nv"
-  if [[ "$n_major" -eq "$node_major" && ( "$n_major" -gt 22 || "$n_minor" -ge 12 ) ]]; then ok "node $nv"
+  if [[ "$n_major" -eq "$node_major" && ( "$n_major" -gt "$min_major" || "$n_minor" -ge "${min_minor:-0}" ) ]]; then ok "node $nv"
   else
-    warn "node $nv found, but this repository uses Node $node_major (at least $node_major.12)"
+    warn "node $nv found, but this repository uses Node $node_major (at least $node_min)"
     MANUAL+=("install Node $node_major, e.g. nvm install $node_major")
   fi
 else

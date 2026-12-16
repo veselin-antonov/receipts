@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Autocomplete from '@/components/ui/autocomplete';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { QUANTITY_UNITS, parseDecimal } from '@/lib/format';
+import { parseDecimal, QUANTITY_UNITS } from '@/lib/format';
 import { API_URL } from '@/lib/utils';
 
 const toInitialReviewPurchase = (scanResult, purchase) => {

@@ -101,7 +101,9 @@ describe('LoginForm', () => {
 
     await submitLogin();
 
-    await screen.findByText(/профилът не е потвърден/i);
+    expect(
+      await screen.findByText(/профилът не е потвърден/i)
+    ).toBeInTheDocument();
   });
 
   it('shows a generic error for a 403 without the unverified code', async () => {
