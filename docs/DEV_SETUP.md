@@ -47,7 +47,7 @@ already set, and the only tracked file it touches is `gradlew`'s executable bit.
 
 | Step | What the script does |
 |---|---|
-| Prerequisite audit | Checks java 25, node (the major in `.nvmrc`, at least 22.22), docker, openssl, tesseract and its `eng`/`bul` language data; reports what is missing instead of guessing |
+| Prerequisite audit | Checks java 25, node (the major in `.nvmrc`, at least the `engines` minimum in `ui/package.json`), docker, openssl, tesseract and its `eng`/`bul` language data; reports what is missing instead of guessing |
 | `gradlew` | Sets the executable bit if a checkout lost it |
 | JWT keys | Generates a PKCS#8 RSA keypair into the gitignored `api/certs/`, outside the resources tree so it never reaches the jar |
 | `.env` | Writes the root `.env` with the variables `application.yaml` has no default for, plus Linux overrides for the OCR paths that `application-dev.yaml` defaults to Windows locations. An `api/.env` from an older checkout is moved there, its old default ports switched to 7800/7802 |

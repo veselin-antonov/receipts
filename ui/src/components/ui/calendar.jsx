@@ -146,16 +146,11 @@ function CalendarRoot({ className, rootRef, ...props }) {
   );
 }
 
+const CHEVRON_ICONS = { left: ChevronLeftIcon, right: ChevronRightIcon };
+
 function CalendarChevron({ className, orientation, ...props }) {
-  if (orientation === 'left') {
-    return <ChevronLeftIcon className={cn('size-4', className)} {...props} />;
-  }
-
-  if (orientation === 'right') {
-    return <ChevronRightIcon className={cn('size-4', className)} {...props} />;
-  }
-
-  return <ChevronDownIcon className={cn('size-4', className)} {...props} />;
+  const Icon = CHEVRON_ICONS[orientation] ?? ChevronDownIcon;
+  return <Icon className={cn('size-4', className)} {...props} />;
 }
 
 function CalendarWeekNumber({ children, ...props }) {
