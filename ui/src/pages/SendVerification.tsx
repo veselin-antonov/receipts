@@ -1,24 +1,28 @@
-import { useMutation } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
-import { useEffect } from 'react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { apiFetch } from '@/lib/api';
 
 const SendVerification = () => {
-  const { mutate: sendNewEmail, status } = useMutation({
-    mutationFn: () => apiFetch('users/resend-verification', { method: 'POST' }),
-    onError: (error) => console.error('Error:', error),
+  // The page's whole purpose: send a new link when it opens. Opening the page
+  // is the request, so it is a query: sent once per visit (also under
+  // StrictMode), never again on focus, and dropped on leaving (gcTime 0), so
+  // the next visit sends a new link.
+  const { status } = useQuery({
+    queryKey: ['users', 'resend-verification'],
+    queryFn: () =>
+      apiFetch('users/resend-verification', { method: 'POST' }).then(
+        () => true
+      ),
+    staleTime: Infinity,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
-
-  // The page's whole purpose: send a new link when it opens.
-  useEffect(() => {
-    sendNewEmail();
-  }, [sendNewEmail]);
 
   const renderContent = () => {
     switch (status) {
-      case 'idle':
       case 'pending':
         return <Loader2 className="animate-spin" />;
       case 'success':

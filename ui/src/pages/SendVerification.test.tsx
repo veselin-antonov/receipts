@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
+import { StrictMode } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import SendVerification from '@/pages/SendVerification';
@@ -21,6 +22,25 @@ describe('SendVerification', () => {
     await screen.findByText(/линкът е изпратен/i);
     expect(requests).toHaveLength(1);
     expect(requests[0]?.credentials).toBe('same-origin');
+  });
+
+  it('sends one email per visit, also under StrictMode', async () => {
+    let requests = 0;
+    server.use(
+      http.post('/api/users/resend-verification', () => {
+        requests += 1;
+        return HttpResponse.json('Verification email resent');
+      })
+    );
+
+    renderWithClient(
+      <StrictMode>
+        <SendVerification />
+      </StrictMode>
+    );
+
+    await screen.findByText(/линкът е изпратен/i);
+    expect(requests).toBe(1);
   });
 
   it('says so when the link could not be sent', async () => {

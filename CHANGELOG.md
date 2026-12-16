@@ -27,7 +27,8 @@ Releases up to 0.0.6 were separate; their notes are in
   (`src/lib/queries.ts`) in place of the hand-written `useFetchResource` and
   `usePaginatedResource`. Products and stores are fetched once and shared by
   the purchase form and the receipt review, and saving purchases refetches
-  them. Tests mock the api with MSW
+  them. A 401 from any request signs the user out and drops every cached
+  response. Tests mock the api with MSW
 - **Production runs a release:** `deploy/compose.yaml` pins `receipts-api` and
   `receipts-ui` to `0.1.0` and publishes only the ui, on 7820; the api and
   MongoDB are internal, with healthchecks, `restart: unless-stopped`,

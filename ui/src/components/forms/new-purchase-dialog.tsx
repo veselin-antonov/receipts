@@ -3,7 +3,7 @@ import type { Locale } from 'date-fns';
 import { bg } from 'date-fns/locale';
 import { X } from 'lucide-react';
 import { useState } from 'react';
-import { Controller, useForm, type UseFormSetValue } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import FormAutocomplete from '@/components/forms/form-autocomplete';
@@ -11,6 +11,7 @@ import FormCheckbox from '@/components/forms/form-checkbox';
 import FormCombobox from '@/components/forms/form-combobox';
 import FormDatePicker from '@/components/forms/form-date-picker';
 import FormInput from '@/components/forms/form-input';
+import { toNamedOption } from '@/components/forms/named-option';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -29,7 +30,6 @@ import {
 } from '@/components/ui/field';
 import { parseDecimal, QUANTITY_UNITS, toIsoDate } from '@/lib/format';
 import { useCreatePurchase, useProducts, useStores } from '@/lib/queries';
-import type { Product, Store } from '@/lib/types';
 
 const priceRegex = new RegExp('^\\d*[.,]?\\d{0,2}$');
 const quantityRegex = new RegExp('^\\d*[.,]?\\d{0,3}$');
@@ -92,33 +92,17 @@ const formSchema = z.object({
 
 type PurchaseFormInput = z.input<typeof formSchema>;
 type PurchaseFormValues = z.output<typeof formSchema>;
-type SetFormValue = UseFormSetValue<PurchaseFormInput>;
 
-const productToOption = (setFormValue: SetFormValue, p: Product) => ({
-  value: p.name,
-  label: p.name,
-  key: p.id,
-  onSelect: () => setFormValue('product', p.name),
-});
-
-const storeToOption = (setFormValue: SetFormValue, s: Store) => ({
-  value: s.name,
-  label: s.name,
-  iconID: s.iconID,
-  key: s.id,
-  onSelect: () => setFormValue('store', s.name),
-});
-
-const FormDialog = ({
-  buttonLabel = 'Button',
-  dialogueTitle = 'Title',
-  dialogDescription = 'Description',
-  handlePurchaseCreation,
+const NewPurchaseDialog = ({
+  buttonLabel,
+  title,
+  description,
+  onPurchaseCreated,
 }: {
-  buttonLabel?: string;
-  dialogueTitle?: string;
-  dialogDescription?: string;
-  handlePurchaseCreation?: () => void;
+  buttonLabel: string;
+  title: string;
+  description: string;
+  onPurchaseCreated?: () => void;
 }) => {
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -156,7 +140,7 @@ const FormDialog = ({
       {
         onSuccess: () => {
           setDialogOpen(false);
-          handlePurchaseCreation?.();
+          onPurchaseCreated?.();
         },
         onError: (error) => console.error('Error submitting form: ', error),
       }
@@ -175,8 +159,8 @@ const FormDialog = ({
       </DialogTrigger>
       <DialogContent className="max-h-[60vh] sm:max-w-[700px]">
         <DialogHeader>
-          <DialogTitle>{dialogueTitle}</DialogTitle>
-          <DialogDescription>{dialogDescription}</DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <form id="purchase-form" onSubmit={form.handleSubmit(handleSubmit)}>
           <FieldGroup className="grid grid-cols-3 gap-8">
@@ -185,7 +169,9 @@ const FormDialog = ({
               fieldName="product"
               label="Продукт"
               placeholder="Име на продукта"
-              options={products.map((p) => productToOption(setFormValue, p))}
+              options={products.map((p) =>
+                toNamedOption(p, () => setFormValue('product', p.name))
+              )}
             />
             <FormInput
               form={form}
@@ -241,7 +227,10 @@ const FormDialog = ({
               searchPlaceholder="Търси..."
               newOptionLabel="Добави нов магазин"
               noResultsMessage="Няма намерени резултати"
-              options={stores.map((s) => storeToOption(setFormValue, s))}
+              options={stores.map((s) => ({
+                ...toNamedOption(s, () => setFormValue('store', s.name)),
+                iconID: s.iconID,
+              }))}
               optionsLoading={areStoresLoading}
             />
             <FormDatePicker
@@ -271,4 +260,4 @@ const FormDialog = ({
   );
 };
 
-export default FormDialog;
+export default NewPurchaseDialog;

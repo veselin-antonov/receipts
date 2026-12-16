@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { toNamedOption } from '@/components/forms/named-option';
 import Autocomplete from '@/components/ui/autocomplete';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,8 +30,6 @@ interface ReviewPurchase {
   quantityUnit: QuantityUnit;
   discountAmount: number | string;
 }
-
-type EditableField = 'storeName' | 'price' | 'quantity' | 'quantityUnit';
 
 let nextRowId = 0;
 
@@ -62,16 +61,6 @@ const toInitialReviewPurchase = (
   };
 };
 
-const updatePurchaseAt = (
-  purchases: ReviewPurchase[],
-  index: number,
-  field: EditableField,
-  value: string
-) =>
-  purchases.map((purchase, currentIndex) =>
-    currentIndex === index ? { ...purchase, [field]: value } : purchase
-  );
-
 const updatePurchaseFieldsAt = (
   purchases: ReviewPurchase[],
   index: number,
@@ -91,16 +80,6 @@ const uniqueProductsById = (products: Product[]) => {
     return true;
   });
 };
-
-const toProductOption = (
-  product: Product,
-  onSelect: (product: Product) => void
-) => ({
-  value: product.name,
-  label: product.name,
-  key: product.id,
-  onSelect: () => onSelect(product),
-});
 
 const toSubmitPurchase = (purchase: ReviewPurchase): NewPurchase => ({
   productId: purchase.productId || null,
@@ -276,7 +255,7 @@ const ReceiptScanPanel = ({
                       areProductsLoading ? 'Зареждане...' : 'Търси продукт'
                     }
                     options={(productOptionsByRow[index] ?? []).map((product) =>
-                      toProductOption(product, (selectedProduct) =>
+                      toNamedOption(product, (selectedProduct) =>
                         handleProductSelect(index, selectedProduct)
                       )
                     )}
@@ -292,12 +271,9 @@ const ReceiptScanPanel = ({
                     value={purchase.storeName}
                     onChange={(event) =>
                       setReviewPurchases((current) =>
-                        updatePurchaseAt(
-                          current,
-                          index,
-                          'storeName',
-                          event.target.value
-                        )
+                        updatePurchaseFieldsAt(current, index, {
+                          storeName: event.target.value,
+                        })
                       )
                     }
                   />
@@ -310,12 +286,9 @@ const ReceiptScanPanel = ({
                     value={purchase.price}
                     onChange={(event) =>
                       setReviewPurchases((current) =>
-                        updatePurchaseAt(
-                          current,
-                          index,
-                          'price',
-                          event.target.value
-                        )
+                        updatePurchaseFieldsAt(current, index, {
+                          price: event.target.value,
+                        })
                       )
                     }
                   />
@@ -328,12 +301,9 @@ const ReceiptScanPanel = ({
                     value={purchase.quantity}
                     onChange={(event) =>
                       setReviewPurchases((current) =>
-                        updatePurchaseAt(
-                          current,
-                          index,
-                          'quantity',
-                          event.target.value
-                        )
+                        updatePurchaseFieldsAt(current, index, {
+                          quantity: event.target.value,
+                        })
                       )
                     }
                   />
@@ -345,12 +315,10 @@ const ReceiptScanPanel = ({
                     value={purchase.quantityUnit}
                     onChange={(event) =>
                       setReviewPurchases((current) =>
-                        updatePurchaseAt(
-                          current,
-                          index,
-                          'quantityUnit',
-                          event.target.value
-                        )
+                        updatePurchaseFieldsAt(current, index, {
+                          // The select offers only QUANTITY_UNITS
+                          quantityUnit: event.target.value as QuantityUnit,
+                        })
                       )
                     }
                     className="border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border bg-transparent px-2 text-base shadow-xs outline-none focus-visible:ring-[3px] md:text-sm"

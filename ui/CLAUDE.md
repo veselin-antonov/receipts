@@ -50,7 +50,8 @@ existing components until they are.
   a `useQuery` hook per resource and a `useMutation` per change, in
   `src/lib/queries.ts` with their query keys. A request used by one component
   only may be a `useMutation` there. Never copy server data into component
-  state, and never fetch in an effect.
+  state, and never fetch in an effect: a request that a page sends when it
+  opens (verifying a mail link) is a `useQuery`, so it is sent once.
 - Every request goes through `apiFetch` or `apiFetchJson` in `src/lib/api.ts`,
   so credentials and the `ApiError` shape stay in one place. Never call
   `fetch` directly.
@@ -58,13 +59,16 @@ existing components until they are.
   its `onSuccess` (saving a purchase refetches purchases, products and stores).
 - The browser carries auth as the HttpOnly `JWT` cookie, and `useAuth()` is the
   only source of who is signed in. Its status is the `['auth', 'status']`
-  query: a login sets it, and a 401 from any other query clears it
-  (`src/lib/query-client.ts`), which sends the user to the login page. Tokens
-  never go in storage or an `Authorization` header.
+  query: a login sets it, and a 401 from any other query or mutation clears it
+  and every cached response (`clearSession` in `src/lib/query-client.ts`),
+  which sends the user to the login page. The session token never goes in
+  storage or a header; only the login request itself sends the e-mail and
+  password, as Basic auth.
 - On an error, branch on the ProblemDetail `error` code in the body
   (`ApiError.code`, for example `ACCOUNT_NOT_VERIFIED`), not on the HTTP status
-  alone, and show the
-  server's `detail` when there is one.
+  alone. Endpoints that send no code (login's 401 and 429, register, verify)
+  branch on the status. `ApiError.message` is the server's `detail` when there
+  is one.
 
 ## Data and formatting
 

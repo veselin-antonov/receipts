@@ -1,7 +1,7 @@
 import { CircleCheck, Cookie, Search, X } from 'lucide-react';
 import { useState } from 'react';
 
-import FormDialog from '@/components/forms/form-modal';
+import NewPurchaseDialog from '@/components/forms/new-purchase-dialog';
 import ReceiptScanPanel from '@/components/receipts/ReceiptScanPanel';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
@@ -93,9 +93,8 @@ export const Purchases = () => {
 
   // A new purchase is refetched by its mutation; show the first page, where
   // the newest purchases are.
-  const handlePurchaseCreation = () => showPage(0);
+  const showFirstPage = () => showPage(0);
 
-  // Render the component
   return (
     <div className="flex min-h-svh w-full items-center justify-center">
       <Card className="flex w-[800px] flex-col justify-between">
@@ -110,13 +109,13 @@ export const Purchases = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-          <FormDialog
+          <NewPurchaseDialog
             buttonLabel="Нова Покупка"
-            dialogueTitle="Нова покупка"
-            dialogDescription='Запазете нова покупка. Натиснете "Запази" когато сте готови.'
-            handlePurchaseCreation={handlePurchaseCreation}
+            title="Нова покупка"
+            description='Запазете нова покупка. Натиснете "Запази" когато сте готови.'
+            onPurchaseCreated={showFirstPage}
           />
-          <ReceiptScanPanel onPurchasesCreated={handlePurchaseCreation} />
+          <ReceiptScanPanel onPurchasesCreated={showFirstPage} />
         </CardHeader>
         <CardContent className="grow text-nowrap">
           {isPending ? (

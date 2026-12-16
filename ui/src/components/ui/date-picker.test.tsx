@@ -1,8 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { DatePicker } from '@/components/ui/date-picker';
+import { renderWithClient } from '@/test/render';
 
 afterEach(cleanup);
 
@@ -11,7 +12,7 @@ afterEach(cleanup);
 it('closes the calendar once a day is picked', async () => {
   const user = userEvent.setup();
   const onSelect = vi.fn();
-  render(
+  renderWithClient(
     <DatePicker
       placeholder="Изберете дата"
       onSelect={onSelect}

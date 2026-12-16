@@ -3,12 +3,7 @@
 // hooks (or useMutation with apiFetch for a one-off request), never by
 // keeping a copy of it in their own state.
 
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiFetchJson, jsonBody } from '@/lib/api';
 import type {
@@ -47,8 +42,8 @@ export interface PurchasesPageParams {
   searchQuery: string;
 }
 
-// One page of the user's purchases. While the next page or search loads, the
-// previous page stays on screen (isPlaceholderData) instead of a spinner.
+// One page of the user's purchases. Each page or search shows the spinner
+// until it loads.
 export const usePurchasesPage = (params: PurchasesPageParams) =>
   useQuery({
     queryKey: queryKeys.purchasesPage(params),
@@ -57,7 +52,6 @@ export const usePurchasesPage = (params: PurchasesPageParams) =>
         query: { ...params },
         signal,
       }),
-    placeholderData: keepPreviousData,
   });
 
 // Saving purchases can create products and stores by name, so all three

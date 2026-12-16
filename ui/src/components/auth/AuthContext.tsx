@@ -9,6 +9,7 @@ import {
 } from '@/components/auth/useAuth';
 import { apiFetch } from '@/lib/api';
 import { queryKeys } from '@/lib/queries';
+import { clearSession } from '@/lib/query-client';
 
 const parseExpirationPeriod = (responseText: string) => {
   const expirationPeriod = Number.parseInt(responseText, 10);
@@ -34,7 +35,7 @@ const requestAuthStatus = async (): Promise<number | null> => {
 
 // Who is signed in is server state: the auth status query holds the session's
 // expiration period, or null when there is none. It is checked once, on load;
-// a login sets it, and a 401 from any other query clears it (query-client.ts).
+// a login sets it, and a 401 from any other request clears it (query-client.ts).
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
   const { data: expirationPeriod, isPending } = useQuery({
@@ -57,8 +58,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     isUnauthenticated: () => authStatus === AUTH_STATUS.UNAUTHENTICATED,
     saveAuthExpiration: (period) =>
       queryClient.setQueryData(queryKeys.authStatus, period),
-    handleExpiredAuth: () =>
-      queryClient.setQueryData(queryKeys.authStatus, null),
+    handleExpiredAuth: () => clearSession(queryClient),
   };
 
   return <AuthContext value={value}>{children}</AuthContext>;

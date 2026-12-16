@@ -30,7 +30,8 @@ const getResponseText = async (response: Response) => {
 };
 
 // The api's error body: a ProblemDetail, with the machine-readable `error`
-// code beside the human-readable `detail`. Older endpoints send `message`.
+// code beside the human-readable `detail`, which becomes the ApiError's
+// message. Older endpoints send `message`.
 interface ErrorBody {
   error?: unknown;
   message?: unknown;
@@ -56,7 +57,7 @@ const parseErrorMessage = (response: Response, bodyText: string) => {
   }
   const body = parseErrorBody(bodyText);
   return (
-    firstString(body?.message, body?.error, body?.detail, body?.title) ??
+    firstString(body?.detail, body?.message, body?.title, body?.error) ??
     bodyText
   );
 };

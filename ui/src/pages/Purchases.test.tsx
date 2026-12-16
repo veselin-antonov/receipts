@@ -12,8 +12,8 @@ import { authStatus } from '@/test/handlers';
 import { renderWithClient } from '@/test/render';
 import { server } from '@/test/server';
 
-vi.mock('@/components/forms/form-modal', () => ({
-  default: () => <div data-testid="form-dialog" />,
+vi.mock('@/components/forms/new-purchase-dialog', () => ({
+  default: () => <div data-testid="new-purchase-dialog" />,
 }));
 
 vi.mock('@/components/receipts/ReceiptScanPanel', () => ({
@@ -193,5 +193,34 @@ describe('Purchases', () => {
 
     expect(await screen.findByText('Продукт on page 2')).toBeInTheDocument();
     await waitFor(() => expect(queries.at(-1)?.get('pageNumber')).toBe('1'));
+  });
+
+  it('shows the spinner, not the previous page, while the next page loads', async () => {
+    const user = userEvent.setup();
+    let releasePageTwo = () => {};
+    server.use(
+      http.get('/api/purchases', async ({ request }) => {
+        const pageNumber = Number(
+          new URL(request.url).searchParams.get('pageNumber')
+        );
+        if (pageNumber === 1) {
+          await new Promise<void>((resolve) => {
+            releasePageTwo = resolve;
+          });
+        }
+        return HttpResponse.json(
+          page([purchase(`on page ${pageNumber + 1}`)], pageNumber, 3)
+        );
+      })
+    );
+
+    renderPurchases();
+    await screen.findByText('Продукт on page 1');
+    await user.click(screen.getByText('2'));
+
+    expect(await screen.findByRole('status')).toBeInTheDocument();
+    expect(screen.queryByText('Продукт on page 1')).not.toBeInTheDocument();
+    releasePageTwo();
+    expect(await screen.findByText('Продукт on page 2')).toBeInTheDocument();
   });
 });

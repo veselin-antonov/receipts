@@ -29,10 +29,11 @@ type RegisterValues = z.infer<typeof formSchema>;
 const GENERIC_ERROR =
   'Възникна грешка при регистрацията. Моля опитайте отново.';
 
-// The server's reason for a rejected registration, when it gives one.
+// The register endpoint sends no error code or readable reason, so a
+// rejected request (400) and anything else get their own fixed text.
 const registrationErrorMessage = (error: Error) =>
   error instanceof ApiError && error.status === 400
-    ? error.message || 'Възникна грешка при регистрацията'
+    ? 'Възникна грешка при регистрацията'
     : GENERIC_ERROR;
 
 export const Register = () => {
