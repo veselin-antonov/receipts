@@ -46,6 +46,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/setupTests.js',
+    clearMocks: true,
   },
   server: {
     // The dev port block (ROADMAP M1b decision 21): vite 7800, the api 7802

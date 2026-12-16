@@ -1,4 +1,4 @@
-import { createContext, use, useCallback, useEffect, useState } from 'react';
+import { createContext, use, useEffect, useEffectEvent, useState } from 'react';
 
 import { API_URL } from '@/lib/utils';
 
@@ -65,17 +65,17 @@ export const AuthProvider = ({ children }) => {
   const [authStatus, setAuthStatus] = useState(AUTH_STATUS.PENDING);
   const [, setAuthExpirationState] = useState(null);
 
-  const saveAuthExpiration = useCallback((expirationPeriod) => {
+  function saveAuthExpiration(expirationPeriod) {
     const expirationDateInMS = Date.now() + expirationPeriod;
     localStorage.setItem(AUTH_EXPIRATION, expirationDateInMS);
     setAuthExpirationState(expirationDateInMS);
     setAuthStatus(AUTH_STATUS.AUTHENTICATED); // Set status to authenticated
-  }, []);
+  }
 
-  const invalidateAuthExpiration = useCallback(() => {
+  function invalidateAuthExpiration() {
     localStorage.removeItem(AUTH_EXPIRATION);
     setAuthExpirationState(null);
-  }, []);
+  }
 
   function handleExpiredAuth() {
     // Placeholder for refresh token logic
@@ -117,23 +117,20 @@ export const AuthProvider = ({ children }) => {
 
   // Applies a requestAuthStatus result: the session's expiration period, or
   // null when there is no valid session.
-  const applyAuthStatus = useCallback(
-    (expirationPeriod) => {
-      if (expirationPeriod === null) {
-        invalidateAuthExpiration();
-        setAuthStatus(AUTH_STATUS.UNAUTHENTICATED);
-        return false;
-      }
-      saveAuthExpiration(expirationPeriod);
-      return true;
-    },
-    [invalidateAuthExpiration, saveAuthExpiration]
-  );
+  function applyAuthStatus(expirationPeriod) {
+    if (expirationPeriod === null) {
+      invalidateAuthExpiration();
+      setAuthStatus(AUTH_STATUS.UNAUTHENTICATED);
+      return false;
+    }
+    saveAuthExpiration(expirationPeriod);
+    return true;
+  }
 
-  const fetchAuthStatus = useCallback(async () => {
+  async function fetchAuthStatus() {
     setAuthStatus(AUTH_STATUS.PENDING);
     return applyAuthStatus(await requestAuthStatus());
-  }, [applyAuthStatus]);
+  }
 
   const value = {
     // Auth status and helpers
@@ -152,6 +149,10 @@ export const AuthProvider = ({ children }) => {
     // Backward compatibility (deprecated)
     setIsAuthInProgress: () => setAuthStatus(AUTH_STATUS.PENDING),
   };
+
+  // The mount check applies its result with the latest render's functions
+  // without re-running when they change.
+  const onMountAuthStatus = useEffectEvent(applyAuthStatus);
 
   // Fetch the authentication status on component mount
   useEffect(() => {
@@ -172,8 +173,8 @@ export const AuthProvider = ({ children }) => {
     }
 
     // Status starts as PENDING, so the mount check only applies the result.
-    requestAuthStatus().then(applyAuthStatus);
-  }, [applyAuthStatus]);
+    requestAuthStatus().then((period) => onMountAuthStatus(period));
+  }, []);
 
   return <AuthContext value={value}>{children}</AuthContext>;
 };

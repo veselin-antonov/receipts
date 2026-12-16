@@ -31,7 +31,8 @@ existing components until they are.
 - Declare components at module level, never inside another component or
   inline in props.
 - Lint is ESLint 10 with typescript-eslint, `@eslint-react`, react-hooks and
-  the Vitest and TanStack Query plugins. Formatting is Prettier's alone.
+  the Vitest and TanStack Query plugins. Formatting is Prettier's alone. CI
+  fails only on lint errors; warnings are allowed but must not grow.
 
 ## Layout
 
@@ -70,5 +71,5 @@ React Hook Form with a Zod schema and the field wrappers in
 
 Test behaviour through the rendered component, with Testing Library queries by
 role or label, and mock at `fetch`, not at the hook or the API module.
-Vitest 5 clears mocks between tests, and an `expect(...).resolves` or
+Mocks are cleared between tests (`clearMocks`), and an `expect(...).resolves` or
 `.rejects` must be awaited.

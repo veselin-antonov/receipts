@@ -136,5 +136,3 @@ npm run format:check
 npm run build
 ```
 
-Lint warnings are allowed but should not grow; CI fails only on errors.
-
