@@ -25,11 +25,10 @@ const FormAutocomplete = <
     control={form.control}
     render={({ field, fieldState }) => (
       <Field data-invalid={fieldState.invalid}>
-        <FieldLabel htmlFor={field.name} className="pl-1">
-          {label}
-        </FieldLabel>
+        {/* No htmlFor: cmdk owns the input's id; `label` below names it. */}
+        <FieldLabel className="pl-1">{label}</FieldLabel>
         <Autocomplete
-          id={field.name}
+          label={label}
           name={field.name}
           ref={field.ref}
           disabled={field.disabled}

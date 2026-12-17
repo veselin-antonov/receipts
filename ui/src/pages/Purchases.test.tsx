@@ -67,9 +67,9 @@ const renderPurchases = () => {
 };
 
 describe('Purchases', () => {
-  it('shows a useful error when receipt fetching fails', async () => {
+  it('shows a useful error when loading the purchases fails', async () => {
     purchasesApi(() =>
-      HttpResponse.text('Mongo timeout while fetching receipts', {
+      HttpResponse.text('Mongo timeout while loading purchases', {
         status: 500,
       })
     );
@@ -77,7 +77,7 @@ describe('Purchases', () => {
     renderPurchases();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Mongo timeout while fetching receipts'
+      'Mongo timeout while loading purchases'
     );
     expect(
       screen.queryByText('Няма намерени покупки.')

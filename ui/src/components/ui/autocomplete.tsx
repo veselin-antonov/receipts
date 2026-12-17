@@ -7,7 +7,6 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/ui/command';
-import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
 export interface AutocompleteOption {
@@ -40,6 +39,9 @@ type AutocompleteProps = Omit<
   ComponentProps<typeof CommandInputClean>,
   'value' | 'onValueChange' | 'onFocus' | 'onBlur'
 > & {
+  // The input's accessible name. cmdk sets the input's id and
+  // aria-labelledby itself, so a <label htmlFor> or an aria-label never
+  // reaches it; this goes to cmdk's own (visually hidden) label instead.
   label?: string;
   value?: string;
   options?: AutocompleteOption[];
@@ -93,8 +95,8 @@ const Autocomplete = ({
 
   return (
     <div className="flex-row space-y-2">
-      {label && <Label className="pl-1">{label}</Label>}
       <Command
+        label={label}
         shouldFilter={false}
         className="relative overflow-visible bg-transparent"
       >

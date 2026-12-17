@@ -249,7 +249,7 @@ const ReceiptScanPanel = ({
                     </span>
                   </div>
                   <Autocomplete
-                    aria-label={`Продукт за ред ${index + 1}`}
+                    label={`Продукт за ред ${index + 1}`}
                     value={purchase.productName}
                     placeholder={
                       areProductsLoading ? 'Зареждане...' : 'Търси продукт'

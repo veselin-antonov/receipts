@@ -55,6 +55,19 @@ Releases up to 0.0.6 were separate; their notes are in
   "lidl " links to the existing "Lidl". A new store or product keeps the name
   as typed
 
+### UI
+
+- **Account verification no longer spins forever:** when the request fails on
+  the network, or the server answers 429, the page shows the error state and
+  the button for a new link. Only a 400-409 says the link is expired or invalid
+- A login that fails on the network shows the generic error message in
+  Bulgarian instead of the browser's English one
+- A 401 while saving a purchase or scanning a receipt signs the user out, as
+  one while loading data already did
+- The product field and the discount checkbox in the new purchase form, and
+  the product field of each receipt review row, now have accessible names, so
+  screen readers announce their labels
+
 ### Removed
 
 - `api/docker-compose.yml`, the old api repository's deployment file

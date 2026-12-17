@@ -120,4 +120,16 @@ describe('LoginForm', () => {
       screen.queryByText(/профилът не е потвърден/i)
     ).not.toBeInTheDocument();
   });
+
+  it('shows the generic error when the request fails on the network', async () => {
+    server.use(
+      authStatus(null),
+      authToken(() => HttpResponse.error())
+    );
+
+    await submitLogin();
+
+    await screen.findByText(/неизвестна грешка от сървъра/i);
+    expect(screen.getByRole('button', { name: /влизане/i })).toBeEnabled();
+  });
 });

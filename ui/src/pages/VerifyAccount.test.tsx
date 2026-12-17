@@ -69,6 +69,26 @@ describe('VerifyAccount', () => {
     ).toBeInTheDocument();
   });
 
+  it('reports too many requests as a failure on the way, not a bad link', async () => {
+    verifyApi(() => new HttpResponse(null, { status: 429 }));
+
+    renderAt('/verify?user=a%40b.bg&token=t1');
+
+    expect(
+      await screen.findByText('Грешка при потвърждението!')
+    ).toBeInTheDocument();
+  });
+
+  it('reports a network failure instead of waiting forever', async () => {
+    verifyApi(() => HttpResponse.error());
+
+    renderAt('/verify?user=a%40b.bg&token=t1');
+
+    expect(
+      await screen.findByText('Грешка при потвърждението!')
+    ).toBeInTheDocument();
+  });
+
   it('sends a visit without a link to the login page', async () => {
     renderAt('/verify');
 

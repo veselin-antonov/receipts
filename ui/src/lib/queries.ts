@@ -5,7 +5,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiFetchJson, jsonBody } from '@/lib/api';
+import { apiFetch, apiFetchJson, jsonBody } from '@/lib/api';
 import type {
   NewPurchase,
   Page,
@@ -22,6 +22,9 @@ export const queryKeys = {
   purchases: ['purchases'] as const,
   purchasesPage: (params: PurchasesPageParams) =>
     ['purchases', params] as const,
+  verification: (queryString: string) =>
+    ['users', 'verify', queryString] as const,
+  resendVerification: ['users', 'resend-verification'] as const,
 };
 
 export const useProducts = () =>
@@ -52,6 +55,32 @@ export const usePurchasesPage = (params: PurchasesPageParams) =>
         query: { ...params },
         signal,
       }),
+  });
+
+// A POST that a page sends when it opens, as a query: sent once per key (also
+// under StrictMode), and never again on focus, reconnect or remount.
+const pageOpenRequest = (endpoint: string) => ({
+  queryFn: () =>
+    apiFetch(endpoint, { method: 'POST' }).then(() => true as const),
+  staleTime: Infinity,
+  refetchOnWindowFocus: false,
+  refetchOnReconnect: false,
+});
+
+// Verifies the account from the mail link's query string (user and token).
+export const useVerification = (queryString: string) =>
+  useQuery({
+    queryKey: queryKeys.verification(queryString),
+    ...pageOpenRequest('users/verify' + queryString),
+  });
+
+// Sends a new verification mail. Dropped from the cache on leaving the page
+// (gcTime 0), so the next visit sends a new one.
+export const useResendVerification = () =>
+  useQuery({
+    queryKey: queryKeys.resendVerification,
+    ...pageOpenRequest('users/resend-verification'),
+    gcTime: 0,
   });
 
 // Saving purchases can create products and stores by name, so all three

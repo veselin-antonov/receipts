@@ -1,25 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { apiFetch } from '@/lib/api';
+import { useResendVerification } from '@/lib/queries';
 
 const SendVerification = () => {
-  // The page's whole purpose: send a new link when it opens. Opening the page
-  // is the request, so it is a query: sent once per visit (also under
-  // StrictMode), never again on focus, and dropped on leaving (gcTime 0), so
-  // the next visit sends a new link.
-  const { status } = useQuery({
-    queryKey: ['users', 'resend-verification'],
-    queryFn: () =>
-      apiFetch('users/resend-verification', { method: 'POST' }).then(
-        () => true
-      ),
-    staleTime: Infinity,
-    gcTime: 0,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
+  // The page's whole purpose: send a new link when it opens, once per visit.
+  const { status } = useResendVerification();
 
   const renderContent = () => {
     switch (status) {

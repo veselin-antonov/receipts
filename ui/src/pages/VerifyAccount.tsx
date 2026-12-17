@@ -1,22 +1,23 @@
-import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ApiError, apiFetch } from '@/lib/api';
+import { ApiError } from '@/lib/api';
+import { useVerification } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 
 type VerificationStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'ERROR';
 
-// The verify endpoint sends no error code: a 4xx means the link is expired
-// or invalid; anything else went wrong on the way.
+// The verify endpoint sends no error code: a 400-409 means the link is
+// expired or invalid; anything else (a 429, a 5xx, no network) went wrong on
+// the way.
 const failureStatus = (error: Error): VerificationStatus =>
   error instanceof ApiError &&
   error.status !== undefined &&
   error.status >= 400 &&
-  error.status < 500
+  error.status < 410
     ? 'FAILED'
     : 'ERROR';
 
@@ -91,19 +92,9 @@ const VIEWS: Record<VerificationStatus, { title: ReactNode; body: ReactNode }> =
 
 // The page lives at /verify (the link in the mail); the endpoint is
 // POST /api/users/verify, with the link's query string. Opening the page is
-// the request, so it is a query keyed by the link: it runs once per link,
-// also under StrictMode, and never again on focus or remount.
+// the request, so it runs once per link.
 const VerifyAccountRequest = ({ queryString }: { queryString: string }) => {
-  const verification = useQuery({
-    queryKey: ['users', 'verify', queryString],
-    queryFn: () =>
-      apiFetch('users/verify' + queryString, { method: 'POST' }).then(
-        () => true
-      ),
-    staleTime: Infinity,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
+  const verification = useVerification(queryString);
 
   const verificationStatus: VerificationStatus = verification.isSuccess
     ? 'SUCCESS'
