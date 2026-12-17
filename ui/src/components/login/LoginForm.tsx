@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
 
@@ -11,6 +12,7 @@ import PasswordInput from '@/components/forms/password-input';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ApiError, apiFetch } from '@/lib/api';
+import { useErrorMessage } from '@/lib/useErrorMessage';
 
 const formSchema = z.object({
   email: z.string().min(1, 'Имейлът е задължителен').email('Невалиден имейл'),
@@ -28,18 +30,20 @@ const isAccountNotVerified = (error: unknown) =>
   error.status === 403 &&
   error.code === ACCOUNT_NOT_VERIFIED;
 
-const loginErrorMessage = (error: unknown) => {
+// The login endpoint sends no error code for these yet (C17), so the status
+// picks the text; anything else goes through useErrorMessage.
+const loginErrorKey = (error: unknown) => {
   const status = error instanceof ApiError ? error.status : undefined;
   switch (status) {
     case 403:
       // Not the account: a CORS rejection, for one, is also a 403 (D15)
-      return 'Сървърът отказа достъп (403). Моля опитайте по-късно.';
+      return 'forbidden';
     case 401:
-      return 'Неправилни имейл и/или парола. Моля опитайте отново.';
+      return 'wrongCredentials';
     case 429:
-      return 'Твърде много неуспешни опити за влизане. Моля опитайте по-късно.';
+      return 'tooManyAttempts';
     default:
-      return 'Неизвестна грешка от сървъра. Моля опитайте по-късно.';
+      return null;
   }
 };
 
@@ -57,6 +61,8 @@ const requestToken = async ({ email, password }: LoginValues) => {
 
 const LoginForm = () => {
   const { saveAuthExpiration } = useAuth();
+  const { t } = useTranslation('login');
+  const errorMessage = useErrorMessage();
   const navigate = useNavigate();
 
   // A login attempt is local to this form: the app-wide auth status stays
@@ -78,9 +84,13 @@ const LoginForm = () => {
     },
   });
 
+  const loginErrorText = (error: unknown) => {
+    const key = loginErrorKey(error);
+    return key ? t(key) : errorMessage(error, t('unknownError'));
+  };
   const loginError =
     login.isError && !isAccountNotVerified(login.error)
-      ? loginErrorMessage(login.error)
+      ? loginErrorText(login.error)
       : null;
   // From the request until the page changes, so the button cannot be pressed
   // again while the app navigates away.

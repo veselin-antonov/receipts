@@ -206,6 +206,31 @@ describe('ReceiptScanPanel review safety', () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows the error code's text, not the server detail, when a scan fails", async () => {
+    server.use(
+      http.post('/api/receipts/scan', () =>
+        HttpResponse.json(
+          {
+            status: 422,
+            detail: 'Unsupported file type: text/plain',
+            error: 'RECEIPT_PARSING_ERROR',
+          },
+          { status: 422 }
+        )
+      )
+    );
+    const user = userEvent.setup();
+    renderWithClient(<ReceiptScanPanel />);
+    await scan(user);
+
+    expect(
+      await screen.findByText(/касовата бележка не можа да бъде разчетена/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/unsupported file type/i)
+    ).not.toBeInTheDocument();
+  });
+
   it('submits a comma decimal as a number', async () => {
     const user = userEvent.setup();
     renderWithClient(<ReceiptScanPanel />);
