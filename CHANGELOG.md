@@ -22,6 +22,13 @@ Releases up to 0.0.6 were separate; their notes are in
   `@vitejs/plugin-react` 6, a strict TypeScript setup with `npm run typecheck`
   in CI, React Router 8, Vitest 5, jsdom 31, tailwind-merge 3 and lucide 1.
   Development needs Node 22.22 or newer
+- **ui in TypeScript and TanStack Query:** every ui source file is strict
+  TypeScript, and server data goes through TanStack Query hooks
+  (`src/lib/queries.ts`) in place of the hand-written `useFetchResource` and
+  `usePaginatedResource`. Products and stores are fetched once and shared by
+  the purchase form and the receipt review, and saving purchases refetches
+  them. A 401 from any request signs the user out and drops every cached
+  response. Tests mock the api with MSW
 - **Production runs a release:** `deploy/compose.yaml` pins `receipts-api` and
   `receipts-ui` to `0.1.0` and publishes only the ui, on 7820; the api and
   MongoDB are internal, with healthchecks, `restart: unless-stopped`,
@@ -47,6 +54,19 @@ Releases up to 0.0.6 were separate; their notes are in
   entry looks the name up in normalized form, as scanning does, so "LIDL" or
   "lidl " links to the existing "Lidl". A new store or product keeps the name
   as typed
+
+### UI
+
+- **Account verification no longer spins forever:** when the request fails on
+  the network, or the server answers 429, the page shows the error state and
+  the button for a new link. Only a 400-409 says the link is expired or invalid
+- A login that fails on the network shows the generic error message in
+  Bulgarian instead of the browser's English one
+- A 401 while saving a purchase or scanning a receipt signs the user out, as
+  one while loading data already did
+- The product field and the discount checkbox in the new purchase form, and
+  the product field of each receipt review row, now have accessible names, so
+  screen readers announce their labels
 
 ### Removed
 

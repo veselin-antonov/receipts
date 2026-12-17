@@ -9,8 +9,8 @@
     "jsx": "react-jsx",
     "noEmit": true,
     "strict": true,
-    "allowJs": true,
-    "checkJs": false,
+    "allowJs": false,
+
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
