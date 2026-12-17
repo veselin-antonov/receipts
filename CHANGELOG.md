@@ -57,6 +57,11 @@ Releases up to 0.0.6 were separate; their notes are in
 
 ### UI
 
+- **The app opens on search:** after login, the first page is a search box.
+  Typing a product's name lists the matching products as you type, each with
+  the last price paid, the store and the date; products never bought say so.
+  Tapping one opens its product page, which for now only names it. Purchases
+  stay one link away. The page fits a 360px-wide phone screen
 - **Account verification no longer spins forever:** when the request fails on
   the network, or the server answers 429, the page shows the error state and
   the button for a new link. Only a 400-409 says the link is expired or invalid

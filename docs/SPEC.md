@@ -289,7 +289,10 @@ Requirements to consider F1 done:
 
 ### 8.2 F2 — Price lookup
 
-**Status:** does not exist. This is the product.
+**Status:** search (F2.1) exists: `GET /api/products/search` and the search
+page the app opens on after login, which shows each match's last price, store
+and date. The product page (F2.2–F2.4) and offline use (F2.5) do not exist
+yet. This is the product.
 
 #### F2.1 Search
 

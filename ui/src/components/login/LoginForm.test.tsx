@@ -16,7 +16,7 @@ const renderLogin = () =>
       <MemoryRouter initialEntries={['/login']}>
         <Routes>
           <Route path="/login" element={<LoginForm />} />
-          <Route path="/purchases" element={<h1>Purchases page</h1>} />
+          <Route path="/search" element={<h1>Search page</h1>} />
           <Route
             path="/not-verified"
             element={<h1>Профилът не е потвърден</h1>}
@@ -40,7 +40,7 @@ const submitLogin = async () => {
 };
 
 describe('LoginForm', () => {
-  it('logs in with Basic credentials and navigates to the purchases', async () => {
+  it('logs in with Basic credentials and navigates to search', async () => {
     let tokenRequest: Request | undefined;
     server.use(
       authStatus(null),
@@ -54,7 +54,7 @@ describe('LoginForm', () => {
 
     await submitLogin();
 
-    await screen.findByRole('heading', { name: /purchases page/i });
+    await screen.findByRole('heading', { name: /search page/i });
     expect(tokenRequest?.headers.get('Authorization')).toBe(
       `Basic ${btoa('vesko@example.com:correct-password')}`
     );

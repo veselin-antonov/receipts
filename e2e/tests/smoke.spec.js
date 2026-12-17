@@ -61,11 +61,18 @@ test('verifies it from the mail', async () => {
   await expect(page.getByText('Потвърждението е успешно!')).toBeVisible();
 });
 
-test('logs in and lands on an empty purchase list', async () => {
+test('logs in and lands on search', async () => {
   await page.goto('/login');
   await page.getByLabel('Имейл').fill(email);
   await page.getByLabel('Парола', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Влизане' }).click();
+
+  await expect(page).toHaveURL(/\/search$/);
+  await expect(page.getByRole('searchbox', { name: 'Търсене на продукт' })).toBeFocused();
+});
+
+test('opens an empty purchase list', async () => {
+  await page.getByRole('link', { name: 'Покупки' }).click();
 
   await expect(page).toHaveURL(/\/purchases$/);
   await expect(page.getByText('Няма намерени покупки.')).toBeVisible();
@@ -117,4 +124,21 @@ test('everything saved is still there after a reload', async () => {
   for (const product of ['E2E Прясно мляко', 'E2E Банани', 'E2E Хляб']) {
     await expect(page.getByRole('cell', { name: product })).toBeVisible();
   }
+});
+
+test('finds a saved product by search, with its last price, store and date', async () => {
+  await page.goto('/search');
+  // Lower case, as typed on a phone.
+  await page.getByRole('searchbox', { name: 'Търсене на продукт' }).fill('e2e прясно мляко');
+
+  const result = page
+    .getByRole('list', { name: 'Резултати' })
+    .getByRole('link', { name: /E2E Прясно мляко/ });
+  await expect(result).toContainText('2,49');
+  await expect(result).toContainText('E2E Маркет');
+  await expect(result).toContainText('23.09.2026');
+
+  await result.click();
+  await expect(page).toHaveURL(/\/products\/[0-9a-f]+$/);
+  await expect(page.getByRole('heading', { name: 'E2E Прясно мляко' })).toBeVisible();
 });

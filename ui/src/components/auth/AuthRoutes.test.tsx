@@ -19,6 +19,7 @@ const renderRoutes = (initialPath: string) =>
             <Route path="/login" element={<h1>Login page</h1>} />
           </Route>
           <Route element={<PrivateRoute />}>
+            <Route path="/search" element={<h1>Search page</h1>} />
             <Route path="/purchases" element={<h1>Purchases page</h1>} />
           </Route>
         </Routes>
@@ -46,7 +47,7 @@ describe('auth route guards', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('keeps public routes in a pending state until the cookie auth check resolves', async () => {
+  it('keeps public routes in a pending state until the cookie auth check resolves, then sends a signed-in user to search', async () => {
     server.use(authStatus());
 
     renderRoutes('/login');
@@ -56,7 +57,7 @@ describe('auth route guards', () => {
         screen.queryByRole('heading', { name: /login page/i })
       ).not.toBeInTheDocument()
     );
-    await screen.findByRole('heading', { name: /purchases page/i });
+    await screen.findByRole('heading', { name: /search page/i });
   });
 
   it('sends a signed-out user from a private route to the login page', async () => {

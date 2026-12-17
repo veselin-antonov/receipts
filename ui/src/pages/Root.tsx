@@ -15,8 +15,8 @@ const Root = () => {
     console.log('Redirecting to login');
     return <Navigate to="/login" />;
   } else {
-    console.log('Redirecting to purchases');
-    return <Navigate to="/purchases" />;
+    console.log('Redirecting to search');
+    return <Navigate to="/search" />;
   }
 };
 
