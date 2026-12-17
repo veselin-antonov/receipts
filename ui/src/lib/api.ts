@@ -1,3 +1,4 @@
+import { logger } from '@/lib/logger';
 import { API_URL } from '@/lib/utils';
 
 type QueryParams = Record<string, string | number | boolean | null | undefined>;
@@ -30,8 +31,9 @@ const getResponseText = async (response: Response) => {
 };
 
 // The api's error body: a ProblemDetail, with the machine-readable `error`
-// code beside the human-readable `detail`, which becomes the ApiError's
-// message. Older endpoints send `message`.
+// code beside the developer-facing `detail`, which becomes the ApiError's
+// message. Older endpoints send `message`. Neither is shown to the user: the
+// screen picks its text by the code (useErrorMessage).
 interface ErrorBody {
   error?: unknown;
   message?: unknown;
@@ -62,6 +64,8 @@ const parseErrorMessage = (response: Response, bodyText: string) => {
   );
 };
 
+// A failed request. `status` is undefined when no response arrived at all
+// (offline, DNS, CORS).
 export class ApiError extends Error {
   readonly status: number | undefined;
   readonly statusText: string | undefined;
@@ -73,9 +77,15 @@ export class ApiError extends Error {
       status,
       statusText,
       body,
-    }: { status?: number; statusText?: string; body?: string } = {}
+      cause,
+    }: {
+      status?: number;
+      statusText?: string;
+      body?: string;
+      cause?: unknown;
+    } = {}
   ) {
-    super(message);
+    super(message, { cause });
     this.name = 'ApiError';
     this.status = status;
     this.statusText = statusText;
@@ -102,22 +112,39 @@ export const apiFetch = async (
   options: ApiFetchOptions = {}
 ) => {
   const { query, headers, ...fetchOptions } = options;
-  const response = await fetch(buildApiUrl(endpoint, query), {
-    ...fetchOptions,
-    credentials: fetchOptions.credentials ?? 'same-origin',
-    headers: {
-      Accept: 'application/json',
-      ...headers,
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetch(buildApiUrl(endpoint, query), {
+      ...fetchOptions,
+      credentials: fetchOptions.credentials ?? 'same-origin',
+      headers: {
+        Accept: 'application/json',
+        ...headers,
+      },
+    });
+  } catch (cause) {
+    // A cancelled request is not a failure to report.
+    if (cause instanceof DOMException && cause.name === 'AbortError') {
+      throw cause;
+    }
+    logger.debug(`api: ${endpoint} sent no response`, cause);
+    throw new ApiError(`No response from ${endpoint}`, { cause });
+  }
 
   if (!response.ok) {
     const body = await getResponseText(response);
-    throw new ApiError(parseErrorMessage(response, body), {
+    const error = new ApiError(parseErrorMessage(response, body), {
       status: response.status,
       statusText: response.statusText,
       body,
     });
+    // The server's detail is for debugging only, never for the screen.
+    logger.debug(
+      `api: ${endpoint} failed with ${error.status}`,
+      error.code ?? '(no code)',
+      error.message
+    );
+    throw error;
   }
 
   return response;

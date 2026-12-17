@@ -67,18 +67,20 @@ const renderPurchases = () => {
 };
 
 describe('Purchases', () => {
-  it('shows a useful error when loading the purchases fails', async () => {
+  it('shows a fixed Bulgarian error, not the server detail, when loading fails', async () => {
     purchasesApi(() =>
-      HttpResponse.text('Mongo timeout while loading purchases', {
-        status: 500,
-      })
+      HttpResponse.json(
+        { status: 500, detail: 'Mongo timeout while loading purchases' },
+        { status: 500 }
+      )
     );
 
     renderPurchases();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Mongo timeout while loading purchases'
-    );
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Неуспешно зареждане на покупките');
+    expect(alert).toHaveTextContent('Моля, опитайте отново по-късно.');
+    expect(alert).not.toHaveTextContent('Mongo timeout');
     expect(
       screen.queryByText('Няма намерени покупки.')
     ).not.toBeInTheDocument();
@@ -94,7 +96,9 @@ describe('Purchases', () => {
 
     renderPurchases();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid JSON');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Неуспешно зареждане на покупките');
+    expect(alert).not.toHaveTextContent('Invalid JSON');
   });
 
   it('sends the user to the login page when the session has expired', async () => {

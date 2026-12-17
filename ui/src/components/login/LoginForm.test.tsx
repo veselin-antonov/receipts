@@ -121,7 +121,7 @@ describe('LoginForm', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('shows the generic error when the request fails on the network', async () => {
+  it('says there is no connection when the request fails on the network', async () => {
     server.use(
       authStatus(null),
       authToken(() => HttpResponse.error())
@@ -129,7 +129,7 @@ describe('LoginForm', () => {
 
     await submitLogin();
 
-    await screen.findByText(/неизвестна грешка от сървъра/i);
+    await screen.findByText(/няма връзка със сървъра/i);
     expect(screen.getByRole('button', { name: /влизане/i })).toBeEnabled();
   });
 });
