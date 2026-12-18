@@ -141,4 +141,11 @@ test('finds a saved product by search, with its last price, store and date', asy
   await result.click();
   await expect(page).toHaveURL(/\/products\/[0-9a-f]+$/);
   await expect(page.getByRole('heading', { name: 'E2E Прясно мляко' })).toBeVisible();
+
+  // Back to the same search, from the URL's ?q=.
+  await page.getByRole('link', { name: 'Към търсенето' }).click();
+  await expect(page.getByRole('searchbox', { name: 'Търсене на продукт' })).toHaveValue(
+    'e2e прясно мляко'
+  );
+  await expect(result).toBeVisible();
 });

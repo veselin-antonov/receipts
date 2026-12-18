@@ -1,6 +1,6 @@
 import { ChevronRight, Cookie, Search as SearchIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
@@ -10,6 +10,7 @@ import { formatDate, formatEur } from '@/lib/format';
 import { useProductSearch } from '@/lib/queries';
 import type { ProductSearchResult } from '@/lib/types';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
+import { cn } from '@/lib/utils';
 
 // Short enough to feel like every keystroke, long enough that a quick typist
 // does not send a request per letter.
@@ -57,7 +58,7 @@ const Results = ({ query }: { query: string }) => {
   const {
     data: results,
     isPending,
-    isFetching,
+    isPlaceholderData,
     error,
   } = useProductSearch(query);
 
@@ -72,11 +73,15 @@ const Results = ({ query }: { query: string }) => {
     return (
       <Alert variant="destructive">
         <AlertTitle>Неуспешно търсене</AlertTitle>
-        <AlertDescription>{error.message}</AlertDescription>
+        <AlertDescription>Опитайте отново след малко.</AlertDescription>
       </Alert>
     );
   }
-  if (isPending) {
+  // While the next query loads, the previous one's results are kept on
+  // screen (useProductSearch), but they no longer match what is typed: an
+  // empty list must not say "no matches", and old results are shown dimmed
+  // and cannot be tapped.
+  if (isPending || (isPlaceholderData && results.length === 0)) {
     return <Spinner className="stroke-primary mx-auto size-10 stroke-1" />;
   }
   if (results.length === 0) {
@@ -89,8 +94,12 @@ const Results = ({ query }: { query: string }) => {
   return (
     <ul
       aria-label="Резултати"
-      aria-busy={isFetching}
-      className="divide-border divide-y"
+      aria-busy={isPlaceholderData}
+      inert={isPlaceholderData}
+      className={cn(
+        'divide-border divide-y transition-opacity',
+        isPlaceholderData && 'opacity-50'
+      )}
     >
       {results.map((product) => (
         <ResultRow key={product.id} product={product} />
@@ -100,8 +109,16 @@ const Results = ({ query }: { query: string }) => {
 };
 
 // The landing page: type a product, see what you last paid for it and where.
+// The text is kept in the URL (?q=) as well, so going back from a product, or
+// reloading, shows the same search.
 export const Search = () => {
-  const [query, setQuery] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [query, setQuery] = useState(() => searchParams.get('q') ?? '');
+  const changeQuery = (text: string) => {
+    setQuery(text);
+    // Replace, not push: one history entry for the search, not one per key.
+    setSearchParams(text === '' ? {} : { q: text }, { replace: true });
+  };
   const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
 
   return (
@@ -126,7 +143,7 @@ export const Search = () => {
           enterKeyHint="search"
           className="h-12 pl-10 text-base"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => changeQuery(e.target.value)}
         />
       </div>
       <Results query={debouncedQuery} />

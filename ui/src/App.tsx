@@ -7,7 +7,7 @@ import { PublicRoute } from '@/components/auth/PublicRoute';
 import { createQueryClient } from '@/lib/query-client';
 import { Login } from '@/pages/Login';
 import { NotVerified } from '@/pages/NotVerified';
-import { Product } from '@/pages/Product';
+import { ProductPage } from '@/pages/ProductPage';
 import { Purchases } from '@/pages/Purchases';
 import { Register } from '@/pages/Register';
 import Root from '@/pages/Root';
@@ -37,7 +37,7 @@ const App = () => {
 
             <Route element={<PrivateRoute />}>
               <Route path="/search" element={<Search />} />
-              <Route path="/products/:id" element={<Product />} />
+              <Route path="/products/:id" element={<ProductPage />} />
               <Route path="/purchases" element={<Purchases />} />
             </Route>
           </Routes>
