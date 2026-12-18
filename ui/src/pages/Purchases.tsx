@@ -1,5 +1,6 @@
 import { CircleCheck, Cookie, Search, X } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import NewPurchaseDialog from '@/components/forms/new-purchase-dialog';
 import ReceiptScanPanel from '@/components/receipts/ReceiptScanPanel';
@@ -26,6 +27,7 @@ import { formatDate, formatEur, formatQuantity } from '@/lib/format';
 import { usePurchasesPage } from '@/lib/queries';
 import type { Purchase } from '@/lib/types';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
+import { useErrorMessage } from '@/lib/useErrorMessage';
 
 const PAGE_SIZE = 10;
 const SEARCH_DEBOUNCE_MS = 750;
@@ -71,6 +73,8 @@ const toTableRow = (purchase: Purchase) => {
 };
 
 export const Purchases = () => {
+  const { t } = useTranslation(['purchases', 'errors']);
+  const errorMessage = useErrorMessage();
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebouncedValue(searchQuery, SEARCH_DEBOUNCE_MS);
   // The page picked, for the search it was picked in: a new search starts
@@ -122,8 +126,10 @@ export const Purchases = () => {
             <Spinner className={'stroke-primary size-20 stroke-1'} />
           ) : error ? (
             <Alert variant="destructive">
-              <AlertTitle>Неуспешно зареждане на покупките</AlertTitle>
-              <AlertDescription>{error.message}</AlertDescription>
+              <AlertTitle>{t('purchases:loadFailed')}</AlertTitle>
+              <AlertDescription>
+                {errorMessage(error, t('errors:tryAgainLater'))}
+              </AlertDescription>
             </Alert>
           ) : (
             <Table>

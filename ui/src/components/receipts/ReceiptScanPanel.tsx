@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { toNamedOption } from '@/components/forms/named-option';
 import Autocomplete from '@/components/ui/autocomplete';
@@ -12,6 +13,7 @@ import type {
   ScannedPurchase,
   ScanResult,
 } from '@/lib/types';
+import { useErrorMessage } from '@/lib/useErrorMessage';
 
 // A scanned purchase as the user reviews it. Amounts hold what is typed, so
 // they are strings once edited, and are parsed on submit.
@@ -101,6 +103,8 @@ const ReceiptScanPanel = ({
   const [file, setFile] = useState<File | null>(null);
   const [reviewPurchases, setReviewPurchases] = useState<ReviewPurchase[]>([]);
   const [error, setError] = useState('');
+  const { t } = useTranslation('receipts');
+  const errorMessage = useErrorMessage();
 
   const { data: products = [], isPending: areProductsLoading } = useProducts();
   const scanReceipt = useScanReceipt();
@@ -136,7 +140,7 @@ const ReceiptScanPanel = ({
 
   const handleScan = () => {
     if (!file) {
-      setError('Изберете файл за сканиране.');
+      setError(t('noFile'));
       return;
     }
 
@@ -154,7 +158,7 @@ const ReceiptScanPanel = ({
         ),
       onError: (e) => {
         console.error('Error scanning receipt:', e);
-        setError('Сканирането не беше успешно. Опитайте отново.');
+        setError(errorMessage(e, t('scanFailed')));
       },
     });
   };
@@ -169,7 +173,7 @@ const ReceiptScanPanel = ({
         !Number.isFinite(purchase.discountAmount)
     );
     if (hasInvalidAmount) {
-      setError('Невалидна сума в някой от редовете.');
+      setError(t('invalidAmount'));
       return;
     }
 
@@ -183,7 +187,7 @@ const ReceiptScanPanel = ({
       },
       onError: (e) => {
         console.error('Error submitting scanned purchases:', e);
-        setError('Покупките не бяха запазени. Опитайте отново.');
+        setError(errorMessage(e, t('submitFailed')));
       },
     });
   };
