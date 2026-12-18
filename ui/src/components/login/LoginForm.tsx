@@ -67,7 +67,7 @@ const LoginForm = () => {
     mutationFn: requestToken,
     onSuccess: (expirationPeriod) => {
       saveAuthExpiration(expirationPeriod);
-      navigate('/purchases');
+      navigate('/search');
     },
     onError: (error) => {
       if (isAccountNotVerified(error)) {

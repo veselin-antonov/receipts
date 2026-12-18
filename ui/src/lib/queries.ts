@@ -3,13 +3,19 @@
 // hooks (or useMutation with apiFetch for a one-off request), never by
 // keeping a copy of it in their own state.
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { apiFetch, apiFetchJson, jsonBody } from '@/lib/api';
 import type {
   NewPurchase,
   Page,
   Product,
+  ProductSearchResult,
   Purchase,
   ScanResult,
   Store,
@@ -18,6 +24,7 @@ import type {
 export const queryKeys = {
   authStatus: ['auth', 'status'] as const,
   products: ['products'] as const,
+  productSearch: (query: string) => ['products', 'search', query] as const,
   stores: ['stores'] as const,
   purchases: ['purchases'] as const,
   purchasesPage: (params: PurchasesPageParams) =>
@@ -32,6 +39,25 @@ export const useProducts = () =>
     queryKey: queryKeys.products,
     queryFn: ({ signal }) => apiFetchJson<Product[]>('products', { signal }),
   });
+
+// Products matching what the user typed, best first, each with the user's
+// last purchase of it. Nothing is sent for blank text. The previous results
+// stay on screen while the next keystroke's load, so the list does not flash
+// empty as the user types. Under the products key, so saving a purchase
+// refetches it.
+export const useProductSearch = (query: string) => {
+  const q = query.trim();
+  return useQuery({
+    queryKey: queryKeys.productSearch(q),
+    queryFn: ({ signal }) =>
+      apiFetchJson<ProductSearchResult[]>('products/search', {
+        query: { q },
+        signal,
+      }),
+    enabled: q !== '',
+    placeholderData: keepPreviousData,
+  });
+};
 
 export const useStores = () =>
   useQuery({

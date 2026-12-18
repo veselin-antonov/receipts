@@ -48,7 +48,7 @@ export async function registerAndLogIn(page, name) {
   await page.getByLabel('Имейл').fill(email);
   await page.getByLabel('Парола', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Влизане' }).click();
-  await expect(page).toHaveURL(/\/purchases$/);
+  await expect(page).toHaveURL(/\/search$/);
 
   return email;
 }

@@ -15,6 +15,18 @@ export interface Store {
   iconID: string | null;
 }
 
+// One result of GET /products/search: a catalog product with what the user
+// last paid for it, or null if they never bought it.
+export interface ProductSearchResult extends Product {
+  relevance: number;
+  purchaseCount: number;
+  lastPurchase: {
+    priceEur: number;
+    date: string;
+    store: Store;
+  } | null;
+}
+
 export interface Purchase {
   id: string;
   product: Product;
