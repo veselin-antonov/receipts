@@ -1,9 +1,21 @@
 import type { StorePrice } from '@/lib/types';
 
-// The theme's five chart colours, one per store in the order the api lists
-// them (cheapest first). A sixth store repeats the first colour; the legend
-// still names each.
-const STORE_COLOURS = [
+// A store's dots take the main colour of its logo (src/assets/store-icons.svg),
+// by icon id. Stores whose logos share a colour share a family: only the first
+// of them on a graph gets it. Billa's yellow is darkened to show on white.
+const BRAND_COLOURS: Record<string, { colour: string; family: string }> = {
+  lidl: { colour: '#0050AA', family: 'blue' },
+  kaufland: { colour: '#E10915', family: 'red' },
+  cba: { colour: '#ED1C24', family: 'red' },
+  bulmag: { colour: '#E1001A', family: 'red' },
+  billa: { colour: '#E5B800', family: 'yellow' },
+  sopharmacy: { colour: '#53AE47', family: 'green' },
+  benu: { colour: '#1D3276', family: 'navy' },
+};
+
+// The theme's five chart colours, for a store without a known logo or whose
+// logo colour another store on the graph already has.
+const THEME_COLOURS = [
   'var(--chart-1)',
   'var(--chart-2)',
   'var(--chart-3)',
@@ -40,7 +52,22 @@ export const priceTicks = (min: number, max: number) => {
   return ticks;
 };
 
-export const storeColours = (stores: StorePrice[]) =>
-  new Map(
-    stores.map((s, i) => [s.store.id, STORE_COLOURS[i % STORE_COLOURS.length]])
-  );
+// Each store's colour, in the api's order (cheapest first): its logo's
+// colour, else the next theme colour. A sixth theme colour repeats the first;
+// the legend still names each store.
+export const storeColours = (stores: StorePrice[]) => {
+  const colours = new Map<string, string>();
+  const takenFamilies = new Set<string>();
+  let nextTheme = 0;
+  for (const { store } of stores) {
+    const brand = store.iconID ? BRAND_COLOURS[store.iconID] : undefined;
+    if (brand && !takenFamilies.has(brand.family)) {
+      takenFamilies.add(brand.family);
+      colours.set(store.id, brand.colour);
+    } else {
+      colours.set(store.id, THEME_COLOURS[nextTheme % THEME_COLOURS.length]!);
+      nextTheme++;
+    }
+  }
+  return colours;
+};

@@ -236,14 +236,18 @@ describe('ProductPage', () => {
       ].map((label) => label.replace(' €', '\u00a0€'))
     );
     // The assumed-quantity dot is hollow; the others are filled with their
-    // store's colour.
+    // store's logo colour.
     expect(dots[0]).toHaveAttribute('fill', 'var(--background)');
-    expect(dots[0]).toHaveAttribute('stroke', 'var(--chart-2)');
-    expect(dots[1]).toHaveAttribute('fill', 'var(--chart-1)');
+    expect(dots[0]).toHaveAttribute('stroke', '#E5B800');
+    expect(dots[1]).toHaveAttribute('fill', '#0050AA');
     expect(screen.getByText('Прието количество')).toBeInTheDocument();
 
     await user.click(dots[1]!);
-    expect(dots[1]).toHaveAttribute('aria-pressed', 'true');
+    // Recharts draws the dots again, so look them up again.
+    expect(within(graph).getAllByRole('button')[1]).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
     expect(
       screen.getByText((_, element) =>
         element?.tagName === 'P' && element.getAttribute('aria-live')

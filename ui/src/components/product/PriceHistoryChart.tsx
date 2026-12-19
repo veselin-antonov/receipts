@@ -1,5 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  CartesianGrid,
+  ReferenceLine,
+  Scatter,
+  ScatterChart,
+  XAxis,
+  YAxis,
+} from 'recharts';
 
 import {
   dayNumber,
@@ -11,15 +19,63 @@ import StoreIcon from '@/components/ui/store-icon';
 import { formatAmount, formatDate, formatUnitPrice } from '@/lib/format';
 import type { PricePoint, PriceUnit, Store, StorePrice } from '@/lib/types';
 
-// Drawn in a fixed coordinate space that the SVG scales to its width.
+// Drawn at a fixed size that the SVG scales to its container's width.
 const WIDTH = 320;
 const HEIGHT = 180;
-const PAD = { top: 12, right: 12, bottom: 24, left: 40 };
 const DOT_RADIUS = 5;
 
-// One dot per comparable purchase, over time, coloured by store. A dot whose
-// quantity the legacy migration assumed is hollow. The typical (median) price
-// is a dashed line. Tapping a dot names its price, store and date below.
+interface ChartPoint extends PricePoint {
+  day: number;
+}
+
+interface DotProps {
+  cx?: number;
+  cy?: number;
+  payload?: ChartPoint;
+  colour: string;
+  label: string;
+  selected: boolean;
+  onToggle: () => void;
+}
+
+// One purchase's dot: filled with its store's colour, hollow when the
+// quantity was assumed, and a button that names the purchase when tapped.
+const Dot = ({
+  cx,
+  cy,
+  payload,
+  colour,
+  label,
+  selected,
+  onToggle,
+}: DotProps) =>
+  cx === undefined || cy === undefined || !payload ? null : (
+    <circle
+      role="button"
+      tabIndex={0}
+      aria-label={label}
+      aria-pressed={selected}
+      cx={cx}
+      cy={cy}
+      r={selected ? DOT_RADIUS + 2 : DOT_RADIUS}
+      fill={payload.quantityAssumed ? 'var(--background)' : colour}
+      stroke={colour}
+      strokeWidth={2}
+      className="cursor-pointer outline-none focus-visible:stroke-[var(--ring)]"
+      onClick={onToggle}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onToggle();
+        }
+      }}
+    />
+  );
+
+// One dot per comparable purchase, over time, coloured by store (Recharts).
+// A dot whose quantity the legacy migration assumed is hollow. The typical
+// (median) price is a dashed line. Tapping a dot names its price, store and
+// date below.
 export const PriceHistoryChart = ({
   series,
   stores,
@@ -44,29 +100,19 @@ export const PriceHistoryChart = ({
     (point.storeId && storesById.get(point.storeId)?.name) ??
     t('verdict.noStore');
 
+  const data: ChartPoint[] = series.map((p) => ({
+    ...p,
+    day: dayNumber(p.date),
+  }));
   const prices = series.map((p) => p.unitPriceEur);
   const ticks = priceTicks(Math.min(...prices), Math.max(...prices));
-  const yMin = ticks[0] ?? 0;
-  const yMax = ticks[ticks.length - 1] ?? 1;
-  const days = series.map((p) => dayNumber(p.date));
+  const days = data.map((p) => p.day);
   const firstDay = Math.min(...days);
   const lastDay = Math.max(...days);
-  const firstDate = series[0]?.date;
-  const lastDate = series[series.length - 1]?.date;
-
-  // Dots are kept clear of the axis labels and the edge.
-  const inset = DOT_RADIUS + 4;
-  const plotWidth = WIDTH - PAD.left - PAD.right - 2 * inset;
-  const plotHeight = HEIGHT - PAD.top - PAD.bottom;
   // A single day is drawn in the middle.
-  const x = (day: number) =>
-    lastDay === firstDay
-      ? PAD.left + inset + plotWidth / 2
-      : PAD.left +
-        inset +
-        ((day - firstDay) / (lastDay - firstDay)) * plotWidth;
-  const y = (price: number) =>
-    PAD.top + (1 - (price - yMin) / (yMax - yMin)) * plotHeight;
+  const dayDomain =
+    firstDay === lastDay ? [firstDay - 1, lastDay + 1] : [firstDay, lastDay];
+  const dateOfDay = new Map(data.map((p) => [p.day, p.date]));
 
   const selected = series.find((p) => p.purchaseId === selectedId);
   const pointLabel = (point: PricePoint) =>
@@ -77,85 +123,72 @@ export const PriceHistoryChart = ({
     });
   const hasAssumed = series.some((p) => p.quantityAssumed);
   const hasNoStore = series.some((p) => !p.storeId);
+  const toggle = (id: string) => setSelectedId(id === selectedId ? null : id);
 
   return (
     <figure className="flex flex-col gap-2">
-      <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        role="group"
-        aria-label={t('chart.label')}
-        className="h-auto w-full overflow-visible"
-      >
-        {ticks.map((tick) => (
-          <g key={tick} className="text-muted-foreground">
-            <line
-              x1={PAD.left}
-              x2={WIDTH - PAD.right}
-              y1={y(tick)}
-              y2={y(tick)}
-              stroke="var(--border)"
-            />
-            <text
-              x={PAD.left - 6}
-              y={y(tick)}
-              textAnchor="end"
-              dominantBaseline="middle"
-              fontSize={10}
-              fill="currentColor"
-            >
-              {formatAmount(tick)}
-            </text>
-          </g>
-        ))}
-        <line
-          x1={PAD.left}
-          x2={WIDTH - PAD.right}
-          y1={y(typicalUnitPriceEur)}
-          y2={y(typicalUnitPriceEur)}
-          stroke="var(--foreground)"
-          strokeDasharray="4 3"
-          opacity={0.5}
-        />
-        <g className="text-muted-foreground" fontSize={10} fill="currentColor">
-          <text x={PAD.left} y={HEIGHT - 6}>
-            {formatDate(firstDate)}
-          </text>
-          {lastDay !== firstDay && (
-            <text x={WIDTH - PAD.right} y={HEIGHT - 6} textAnchor="end">
-              {formatDate(lastDate)}
-            </text>
-          )}
-        </g>
-        {series.map((point) => {
-          const colour = colourOf(point);
-          const isSelected = point.purchaseId === selectedId;
-          return (
-            <circle
-              key={point.purchaseId}
-              role="button"
-              tabIndex={0}
-              aria-label={pointLabel(point)}
-              aria-pressed={isSelected}
-              cx={x(dayNumber(point.date))}
-              cy={y(point.unitPriceEur)}
-              r={isSelected ? DOT_RADIUS + 2 : DOT_RADIUS}
-              fill={point.quantityAssumed ? 'var(--background)' : colour}
-              stroke={colour}
-              strokeWidth={2}
-              className="cursor-pointer outline-none focus-visible:stroke-[var(--ring)]"
-              onClick={() =>
-                setSelectedId(isSelected ? null : point.purchaseId)
-              }
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  setSelectedId(isSelected ? null : point.purchaseId);
+      <div role="group" aria-label={t('chart.label')}>
+        <ScatterChart
+          width={WIDTH}
+          height={HEIGHT}
+          margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
+          style={{ width: '100%', height: 'auto', maxWidth: '100%' }}
+          accessibilityLayer={false}
+        >
+          <CartesianGrid vertical={false} stroke="var(--border)" />
+          <XAxis
+            type="number"
+            dataKey="day"
+            domain={dayDomain}
+            ticks={firstDay === lastDay ? [firstDay] : [firstDay, lastDay]}
+            tickFormatter={(day: number) => formatDate(dateOfDay.get(day))}
+            padding={{ left: DOT_RADIUS + 4, right: DOT_RADIUS + 4 }}
+            tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <YAxis
+            type="number"
+            dataKey="unitPriceEur"
+            domain={[ticks[0] ?? 0, ticks[ticks.length - 1] ?? 1]}
+            ticks={ticks}
+            tickFormatter={formatAmount}
+            width={40}
+            tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <ReferenceLine
+            y={typicalUnitPriceEur}
+            stroke="var(--foreground)"
+            strokeDasharray="4 3"
+            strokeOpacity={0.5}
+          />
+          <Scatter
+            data={data}
+            isAnimationActive={false}
+            shape={(props: {
+              cx?: number;
+              cy?: number;
+              payload?: ChartPoint;
+            }) => (
+              <Dot
+                cx={props.cx}
+                cy={props.cy}
+                payload={props.payload}
+                colour={
+                  props.payload ? colourOf(props.payload) : NO_STORE_COLOUR
                 }
-              }}
-            />
-          );
-        })}
-      </svg>
+                label={props.payload ? pointLabel(props.payload) : ''}
+                selected={props.payload?.purchaseId === selectedId}
+                onToggle={() => {
+                  if (props.payload) toggle(props.payload.purchaseId);
+                }}
+              />
+            )}
+          />
+        </ScatterChart>
+      </div>
       <p
         aria-live="polite"
         className="min-h-5 text-center text-sm font-medium tabular-nums"

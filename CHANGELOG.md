@@ -72,7 +72,7 @@ Releases up to 0.0.6 were separate; their notes are in
   result shows the typical (median) price, the lowest and the last price with
   store and date, the usual store and each store's typical price, all per
   kilogram, litre or piece. Below it, a graph of unit prices over time, one
-  dot per purchase coloured by store (tap a dot for its price), and every
+  dot per purchase in its store's logo colour (tap a dot for its price), and every
   purchase, newest first. Old purchases whose quantity was assumed are marked.
   The page loads by the id in its link, so a new tab or a shared link works,
   and an unknown product shows "not found"
