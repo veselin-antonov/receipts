@@ -19,5 +19,6 @@ export const purchases = {
     newPurchaseTitle: 'Нова покупка',
     newPurchaseDescription:
       'Запазете нова покупка. Натиснете "Запази" когато сте готови.',
+    save: 'Запази',
   },
 };

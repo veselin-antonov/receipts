@@ -119,7 +119,7 @@ test('adds a purchase by hand', async () => {
   await dialog.getByRole('button', { name: 'Изберете дата' }).click();
   await page.locator('[data-today] button').click();
 
-  await dialog.getByRole('button', { name: 'Submit' }).click();
+  await dialog.getByRole('button', { name: 'Запази' }).click();
 
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/\/purchases$/);

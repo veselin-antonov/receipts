@@ -119,6 +119,7 @@ const Results = ({ query }: { query: string }) => {
 // The text is kept in the URL (?q=) as well, so going back from a product, or
 // reloading, shows the same search.
 export const Search = () => {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState(() => searchParams.get('q') ?? '');
   const changeQuery = (text: string) => {
@@ -130,7 +131,7 @@ export const Search = () => {
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-6">
-      <h1 className="text-2xl font-semibold">Търсене</h1>
+      <h1 className="text-2xl font-semibold">{t('nav.search')}</h1>
       <div className="relative">
         <SearchIcon className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2" />
         <Input
