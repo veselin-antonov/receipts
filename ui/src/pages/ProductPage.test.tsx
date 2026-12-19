@@ -236,10 +236,10 @@ describe('ProductPage', () => {
       ].map((label) => label.replace(' €', '\u00a0€'))
     );
     // The assumed-quantity dot is hollow; the others are filled with their
-    // store's logo colour.
+    // store's colour.
     expect(dots[0]).toHaveAttribute('fill', 'var(--background)');
-    expect(dots[0]).toHaveAttribute('stroke', '#E5B800');
-    expect(dots[1]).toHaveAttribute('fill', '#0050AA');
+    expect(dots[0]).toHaveAttribute('stroke', 'var(--chart-2)');
+    expect(dots[1]).toHaveAttribute('fill', 'var(--chart-1)');
     expect(screen.getByText('Прието количество')).toBeInTheDocument();
 
     await user.click(dots[1]!);

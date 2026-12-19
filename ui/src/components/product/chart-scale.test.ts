@@ -35,22 +35,17 @@ describe('storeColours', () => {
     last: { purchaseId: id, unitPriceEur: 1, store: null, date: '2026-01-01' },
   });
 
-  it("takes each store's logo colour", () => {
-    const colours = storeColours([store('a', 'lidl'), store('b', 'kaufland')]);
-    expect(colours.get('a')).toBe('#0050AA');
-    expect(colours.get('b')).toBe('#E10915');
-  });
-
-  it('gives a theme colour to a store without a logo or whose colour is taken', () => {
-    const colours = storeColours([
-      store('a', 'kaufland'),
-      store('b', 'cba'),
-      store('c', null),
-      store('d', 'unknown'),
+  it('gives each store the next theme colour, wrapping after five', () => {
+    const colours = storeColours(
+      ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => store(id, 'lidl'))
+    );
+    expect([...colours.values()]).toEqual([
+      'var(--chart-1)',
+      'var(--chart-2)',
+      'var(--chart-3)',
+      'var(--chart-4)',
+      'var(--chart-5)',
+      'var(--chart-1)',
     ]);
-    expect(colours.get('a')).toBe('#E10915');
-    expect(colours.get('b')).toBe('var(--chart-1)');
-    expect(colours.get('c')).toBe('var(--chart-2)');
-    expect(colours.get('d')).toBe('var(--chart-3)');
   });
 });
