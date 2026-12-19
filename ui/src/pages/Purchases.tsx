@@ -73,7 +73,7 @@ const toTableRow = (purchase: Purchase) => {
 };
 
 export const Purchases = () => {
-  const { t } = useTranslation(['purchases', 'errors']);
+  const { t } = useTranslation(['purchases', 'common']);
   const errorMessage = useErrorMessage();
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebouncedValue(searchQuery, SEARCH_DEBOUNCE_MS);
@@ -128,7 +128,7 @@ export const Purchases = () => {
             <Alert variant="destructive">
               <AlertTitle>{t('purchases:loadFailed')}</AlertTitle>
               <AlertDescription>
-                {errorMessage(error, t('errors:tryAgainLater'))}
+                {errorMessage(error, t('common:tryAgainLater'))}
               </AlertDescription>
             </Alert>
           ) : (

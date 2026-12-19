@@ -12,6 +12,7 @@ import PasswordInput from '@/components/forms/password-input';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ApiError, apiFetch } from '@/lib/api';
+import type { ErrorCode } from '@/lib/error-codes';
 import { useErrorMessage } from '@/lib/useErrorMessage';
 
 const formSchema = z.object({
@@ -22,7 +23,8 @@ const formSchema = z.object({
 type LoginValues = z.infer<typeof formSchema>;
 
 // The API's ProblemDetail code for a correct login to an unverified account.
-const ACCOUNT_NOT_VERIFIED = 'ACCOUNT_NOT_VERIFIED';
+// Typed, so a renamed code fails the typecheck here too.
+const ACCOUNT_NOT_VERIFIED: ErrorCode = 'ACCOUNT_NOT_VERIFIED';
 
 // Only the error code says the account is unverified; a bare 403 does not (D15).
 const isAccountNotVerified = (error: unknown) =>
@@ -61,7 +63,7 @@ const requestToken = async ({ email, password }: LoginValues) => {
 
 const LoginForm = () => {
   const { saveAuthExpiration } = useAuth();
-  const { t } = useTranslation('login');
+  const { t } = useTranslation('auth');
   const errorMessage = useErrorMessage();
   const navigate = useNavigate();
 

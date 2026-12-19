@@ -15,5 +15,4 @@ const codes = {
 export const errors = {
   codes,
   network: 'Няма връзка със сървъра. Проверете интернет връзката си.',
-  tryAgainLater: 'Моля, опитайте отново по-късно.',
 };

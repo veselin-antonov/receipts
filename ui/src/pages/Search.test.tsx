@@ -255,6 +255,7 @@ describe('Search', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Неуспешно търсене');
+    expect(alert).toHaveTextContent('Опитайте отново след малко.');
     // The server's detail is English and meant for debugging.
     expect(alert).not.toHaveTextContent('Search is down');
   });

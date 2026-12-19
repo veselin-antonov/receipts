@@ -34,7 +34,7 @@ const isRejected = (error: Error) =>
   error instanceof ApiError && error.status === 400;
 
 export const Register = () => {
-  const { t } = useTranslation('login');
+  const { t } = useTranslation('auth');
   const errorMessage = useErrorMessage();
   const form = useForm<RegisterValues>({
     resolver: zodResolver(formSchema),

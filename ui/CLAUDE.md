@@ -70,13 +70,16 @@ existing components until they are.
   alone. Endpoints that send no code (login's 401 and 429, register, verify)
   branch on the status.
 - Never render `ApiError.message`: it is the server's `detail`, English and
-  meant for debugging, and `apiFetch` already logs it with `console.debug`.
+  meant for debugging, and `apiFetch` already logs it with `logger.debug`
+  (`src/lib/logger.ts`, where new logs go too).
   Show `useErrorMessage()(error, fallback)` from `src/lib/useErrorMessage.ts`:
   the catalog's text for the error code, a "no connection" line when no
   response came (`ApiError.status` is undefined), else the screen's own
-  `fallback`. A code the api adds goes into `ERROR_CODES` in
-  `src/lib/error-codes.ts` and `docs/API_CONTRACTS.md`; the typecheck then
-  asks for its text in `errors.codes`.
+  `fallback`. The fallback, or an alert title beside it, says what failed
+  ("Неуспешно търсене"): the status alone cannot. A code the api adds goes
+  into `ERROR_CODES` in `src/lib/error-codes.ts` and
+  `docs/API_CONTRACTS.md`; the typecheck then asks for its text in
+  `errors.codes`.
 
 ## Text on screen
 
@@ -85,8 +88,9 @@ Every text the user reads comes from the translation catalog through
 literal in a component, a Zod message included.
 
 - The catalog is TypeScript in `src/i18n/locales/bg/`, one file and namespace
-  per area (`errors`, `login`, `purchases`, `receipts`), listed in its
-  `index.ts`. Keys are typed: one that does not exist fails the typecheck.
+  per area (`auth`, `errors`, `purchases`, `receipts`, `search`), listed in
+  its `index.ts`. Texts shared by several screens go in `common`, the default
+  namespace. Keys are typed: one that does not exist fails the typecheck.
 - Bulgarian is the only language for now. Resources are bundled and load
   synchronously, so nothing suspends.
 - Older screens still hold literal Bulgarian strings, and the catalog grows
