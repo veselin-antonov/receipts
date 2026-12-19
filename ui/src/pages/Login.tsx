@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { routes } from '@/lib/routes';
 
 export const Login = () => {
   return (
@@ -23,7 +24,7 @@ export const Login = () => {
         <CardFooter className="mt-4 flex h-4 flex-row items-center justify-center gap-2">
           <div>
             Нямате акаунт?{' '}
-            <Link to="/register" className="text-primary">
+            <Link to={routes.register} className="text-primary">
               Регистрирайте се
             </Link>
           </div>

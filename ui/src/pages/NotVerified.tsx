@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { routes } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
 export const NotVerified = () => {
@@ -16,7 +17,7 @@ export const NotVerified = () => {
         Ако не намирате имейла, проверете папката за спам или изпратете нов линк
         за потвърждение чрез бутона отдолу.
         <Link
-          to="/resend-verification"
+          to={routes.resendVerification}
           className={cn(buttonVariants({ variant: 'default' }), 'w-[50%]')}
         >
           Изпрати нов линк

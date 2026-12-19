@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { ApiError, apiFetch, jsonBody } from '@/lib/api';
+import { routes } from '@/lib/routes';
 import { useErrorMessage } from '@/lib/useErrorMessage';
 
 const formSchema = z.object({
@@ -75,7 +76,7 @@ export const Register = () => {
           </p>
           <Separator />
           <div className="w-full text-center">
-            <Link to="/login" className="text-primary">
+            <Link to={routes.login} className="text-primary">
               Обратно към вход
             </Link>
           </div>
@@ -138,7 +139,7 @@ export const Register = () => {
         <CardFooter className="mt-4 flex items-center justify-center">
           <span className="text-center">
             Имате акаунт?{' '}
-            <Link to="/login" className="text-primary text-center">
+            <Link to={routes.login} className="text-primary text-center">
               Влезте
             </Link>
           </span>

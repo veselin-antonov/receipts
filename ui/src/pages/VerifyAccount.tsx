@@ -6,6 +6,7 @@ import { buttonVariants } from '@/components/ui/button-variants';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ApiError } from '@/lib/api';
 import { useVerification } from '@/lib/queries';
+import { routes } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
 type VerificationStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'ERROR';
@@ -23,7 +24,7 @@ const failureStatus = (error: Error): VerificationStatus =>
 
 const resendLink = (
   <Link
-    to="/resend-verification"
+    to={routes.resendVerification}
     className={cn(buttonVariants({ variant: 'default' }), 'w-[50%]')}
   >
     Изпрати нов линк
@@ -47,7 +48,7 @@ const VIEWS: Record<VerificationStatus, { title: ReactNode; body: ReactNode }> =
         <>
           <p>Профилът ти е потвърден! Може да се впишеш чрез бутона отдолу.</p>
           <Link
-            to="/login"
+            to={routes.login}
             className={cn(buttonVariants({ variant: 'default' }), 'w-[30%]')}
           >
             Влез
@@ -118,7 +119,7 @@ const VerifyAccountRequest = ({ queryString }: { queryString: string }) => {
 const VerifyAccount = () => {
   const { search: queryString } = useLocation();
   if (!queryString) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={routes.login} replace />;
   }
   return <VerifyAccountRequest queryString={queryString} />;
 };

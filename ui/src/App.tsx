@@ -30,9 +30,9 @@ const App = () => {
             <Route element={<PublicRoute />}>
               <Route path={routes.login} element={<Login />} />
               <Route path={routes.register} element={<Register />} />
-              <Route path="/verify" element={<VerifyAccount />} />
+              <Route path={routes.verify} element={<VerifyAccount />} />
               <Route
-                path="/resend-verification"
+                path={routes.resendVerification}
                 element={<SendVerification />}
               />
               <Route path={routes.notVerified} element={<NotVerified />} />

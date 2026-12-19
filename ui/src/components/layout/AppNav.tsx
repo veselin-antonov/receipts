@@ -10,22 +10,23 @@ interface NavItem {
   // Paths under which the item is the current one: a product is opened from
   // the search, so Search stays current on a product's page.
   sections: string[];
-  label: 'search' | 'add' | 'purchases';
+  // The item's text, under `nav` in the common catalog.
+  labelKey: 'search' | 'add' | 'purchases';
   Icon: LucideIcon;
 }
 
 const ITEMS: NavItem[] = [
   {
     to: routes.search,
-    sections: [routes.search, '/products'],
-    label: 'search',
+    sections: [routes.search, routes.products],
+    labelKey: 'search',
     Icon: Search,
   },
-  { to: routes.add, sections: [routes.add], label: 'add', Icon: CirclePlus },
+  { to: routes.add, sections: [routes.add], labelKey: 'add', Icon: CirclePlus },
   {
     to: routes.purchases,
     sections: [routes.purchases],
-    label: 'purchases',
+    labelKey: 'purchases',
     Icon: ReceiptText,
   },
 ];
@@ -45,7 +46,7 @@ export const AppNav = () => {
       className="bg-background fixed inset-x-0 bottom-0 z-40 border-t pb-(--nav-bottom-inset) md:sticky md:top-0 md:order-first md:border-t-0 md:border-b md:pb-0"
     >
       <ul className="mx-auto flex max-w-xl">
-        {ITEMS.map(({ to, sections, label, Icon }) => {
+        {ITEMS.map(({ to, sections, labelKey, Icon }) => {
           const current = sections.some((section) => isIn(pathname, section));
           return (
             <li key={to} className="flex-1">
@@ -58,7 +59,7 @@ export const AppNav = () => {
                 )}
               >
                 <Icon className="size-6 md:size-5" aria-hidden="true" />
-                {t(`nav.${label}`)}
+                {t(`nav.${labelKey}`)}
               </Link>
             </li>
           );
