@@ -13,6 +13,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ApiError, apiFetch } from '@/lib/api';
 import type { ErrorCode } from '@/lib/error-codes';
+import { landingPath, routes } from '@/lib/routes';
 import { useErrorMessage } from '@/lib/useErrorMessage';
 
 const formSchema = z.object({
@@ -75,11 +76,11 @@ const LoginForm = () => {
     mutationFn: requestToken,
     onSuccess: (expirationPeriod) => {
       saveAuthExpiration(expirationPeriod);
-      navigate('/search');
+      navigate(landingPath);
     },
     onError: (error) => {
       if (isAccountNotVerified(error)) {
-        navigate('/not-verified');
+        navigate(routes.notVerified);
       } else {
         console.error('Login error:', error);
       }

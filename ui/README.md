@@ -87,24 +87,27 @@ Important behavior:
 
 ```text
 src/components/auth/       auth provider and route guards
+src/components/layout/     the signed-in frame and its Search / Add / Purchases navigation
 src/components/login/      login form behavior
 src/components/receipts/   receipt scan/review/submit panel
 src/components/ui/         shared UI primitives
 src/lib/                   API, fetch hooks, and display formatting (format.js)
 src/pages/                 route pages
+src/lib/routes.ts          every path the app links or redirects to
+public/                    logo, home-screen icons and the web app manifest
 ```
 
 ## Receipt scanning UI flow
 
 ```text
-Purchases page
+Add page
 → choose receipt file
 → POST /api/receipts/scan
 → render parsed purchases for review
 → manually match or edit product rows
 → POST /api/receipts/submit
 → clear review state
-→ refresh purchases list
+→ refresh purchases and open the purchases list
 ```
 
 The backend owns OCR, parsing, normalization, matching, and persistence. The UI owns file upload, review/edit state, manual matching interactions, submit behavior, and user-facing errors.

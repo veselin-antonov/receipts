@@ -2,6 +2,7 @@ import { Navigate, Outlet } from 'react-router';
 
 import { useAuth } from '@/components/auth/useAuth';
 import { PageLoader } from '@/components/ui/page-loader';
+import { landingPath } from '@/lib/routes';
 
 export const PublicRoute = () => {
   const { isAuthInProgress, isAuthenticated } = useAuth();
@@ -19,5 +20,5 @@ export const PublicRoute = () => {
       : 'Not authenticated. Rendering public page...'
   );
 
-  return !authenticated ? <Outlet /> : <Navigate to="/search" />;
+  return !authenticated ? <Outlet /> : <Navigate to={landingPath} />;
 };

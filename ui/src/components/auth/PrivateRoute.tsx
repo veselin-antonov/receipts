@@ -2,6 +2,7 @@ import { Navigate, Outlet } from 'react-router';
 
 import { useAuth } from '@/components/auth/useAuth';
 import { PageLoader } from '@/components/ui/page-loader';
+import { routes } from '@/lib/routes';
 
 export const PrivateRoute = () => {
   const { isAuthInProgress, isAuthenticated } = useAuth();
@@ -14,6 +15,6 @@ export const PrivateRoute = () => {
     return <Outlet />;
   } else {
     console.log('Not authenticated. Redirecting to login...');
-    return <Navigate to="/login" />;
+    return <Navigate to={routes.login} />;
   }
 };

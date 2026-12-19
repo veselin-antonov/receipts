@@ -57,6 +57,17 @@ Releases up to 0.0.6 were separate; their notes are in
 
 ### UI
 
+- **Made for the phone:** the signed-in pages share a navigation, Search /
+  Add / Purchases, as a tab bar along the bottom of a phone and a bar along
+  the top of a wider screen. Receipt scanning and manual entry move from the
+  purchases list to their own Add page, which shows the purchases list once
+  they are saved. On a phone, the purchases list shows each purchase as two
+  lines instead of a six-column table, and every page, the login and register
+  pages included, fits a 360px-wide screen. The manual-entry form's button
+  says "Запази" instead of "Submit"
+- **Installable to the home screen:** a web app manifest with icons from the
+  logo lets a phone add Receipts as an app that opens without the browser bar.
+  It needs a connection, as before
 - **The app opens on search:** after login, the first page is a search box.
   Typing a product's name lists the matching products as you type, each with
   the last price paid, the store and the date; products never bought say so.

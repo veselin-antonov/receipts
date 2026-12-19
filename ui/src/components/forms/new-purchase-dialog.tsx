@@ -4,6 +4,7 @@ import { bg } from 'date-fns/locale';
 import { X } from 'lucide-react';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import FormAutocomplete from '@/components/forms/form-autocomplete';
@@ -104,6 +105,7 @@ const NewPurchaseDialog = ({
   description: string;
   onPurchaseCreated?: () => void;
 }) => {
+  const { t } = useTranslation('purchases');
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const { data: stores = [], isPending: areStoresLoading } = useStores();
@@ -157,13 +159,13 @@ const NewPurchaseDialog = ({
       <DialogTrigger asChild>
         <Button>{buttonLabel}</Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[60vh] sm:max-w-[700px]">
+      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-[700px]">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <form id="purchase-form" onSubmit={form.handleSubmit(handleSubmit)}>
-          <FieldGroup className="grid grid-cols-3 gap-8">
+          <FieldGroup className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
             <FormAutocomplete
               form={form}
               fieldName="product"
@@ -246,8 +248,8 @@ const NewPurchaseDialog = ({
               formatOptions={{ locale: customBgLocale }}
             />
             <FormCheckbox form={form} fieldName="discount" label="Намаление" />
-            <Button type="submit" className="col-span-1 col-start-2">
-              Submit
+            <Button type="submit" className="sm:col-span-1 sm:col-start-2">
+              {t('add.save')}
             </Button>
             <DialogClose className="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
               <X className="h-4 w-4" />

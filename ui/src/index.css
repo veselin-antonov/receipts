@@ -18,6 +18,15 @@
 :root {
   --radius: 0.625rem;
 
+  /* Space under the phone tab bar (AppNav). The full home-indicator inset
+     (34px on an iPhone) under a 56px bar leaves a tall empty strip, so the
+     bar keeps part of it and lets the labels sit closer to the indicator. */
+  --nav-bottom-inset: max(
+    0.25rem,
+    calc(env(safe-area-inset-bottom) - 0.875rem)
+  );
+  --nav-height: calc(3.5rem + var(--nav-bottom-inset));
+
   /* Base Colors */
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);

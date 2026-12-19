@@ -35,7 +35,15 @@ existing components until they are.
 
 ## Layout
 
-- `src/pages/`: one component per route, wired in `src/App.tsx`.
+- `src/pages/`: one component per route, wired in `src/App.tsx`. Paths come
+  from `src/lib/routes.ts`, never a string literal. Signed-in pages render
+  inside `AppLayout` (`src/components/layout/`), which adds the navigation:
+  a page is a `<main>` that does not set its own full-screen height.
+- Phone first: every page works at 360px wide with no horizontal scroll
+  (`e2e/tests/phone.spec.js` and the end of `smoke.spec.js` measure it). Use
+  Tailwind's `md` breakpoint for wider screens; when markup, not only
+  styles, differs, `useMediaQuery(PHONE_QUERY)` from
+  `src/lib/useMediaQuery.ts` picks it.
 - `src/components/<area>/`: feature components; `src/components/ui/` holds the
   shadcn/ui primitives.
 - `src/lib/`: the API client (`api.ts`), the query hooks (`queries.ts`), the

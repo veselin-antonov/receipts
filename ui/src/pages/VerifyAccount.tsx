@@ -2,10 +2,11 @@ import { Loader2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 
+import { AccountMessageCard } from '@/components/auth/AccountCards';
 import { buttonVariants } from '@/components/ui/button-variants';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ApiError } from '@/lib/api';
 import { useVerification } from '@/lib/queries';
+import { routes } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
 type VerificationStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'ERROR';
@@ -23,7 +24,7 @@ const failureStatus = (error: Error): VerificationStatus =>
 
 const resendLink = (
   <Link
-    to="/resend-verification"
+    to={routes.resendVerification}
     className={cn(buttonVariants({ variant: 'default' }), 'w-[50%]')}
   >
     Изпрати нов линк
@@ -47,7 +48,7 @@ const VIEWS: Record<VerificationStatus, { title: ReactNode; body: ReactNode }> =
         <>
           <p>Профилът ти е потвърден! Може да се впишеш чрез бутона отдолу.</p>
           <Link
-            to="/login"
+            to={routes.login}
             className={cn(buttonVariants({ variant: 'default' }), 'w-[30%]')}
           >
             Влез
@@ -104,21 +105,14 @@ const VerifyAccountRequest = ({ queryString }: { queryString: string }) => {
   const view = VIEWS[verificationStatus];
 
   return (
-    <Card className="mx-auto my-10 w-[90%] max-w-[600px] min-w-[400px] px-12 py-5 sm:mt-24">
-      <CardHeader>
-        <CardTitle className="text-center">{view.title}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center gap-6">
-        {view.body}
-      </CardContent>
-    </Card>
+    <AccountMessageCard title={view.title}>{view.body}</AccountMessageCard>
   );
 };
 
 const VerifyAccount = () => {
   const { search: queryString } = useLocation();
   if (!queryString) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={routes.login} replace />;
   }
   return <VerifyAccountRequest queryString={queryString} />;
 };

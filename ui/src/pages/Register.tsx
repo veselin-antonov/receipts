@@ -6,18 +6,13 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { z } from 'zod';
 
+import { AccountFormCard } from '@/components/auth/AccountCards';
 import FormInput from '@/components/forms/form-input';
 import PasswordInput from '@/components/forms/password-input';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { ApiError, apiFetch, jsonBody } from '@/lib/api';
+import { routes } from '@/lib/routes';
 import { useErrorMessage } from '@/lib/useErrorMessage';
 
 const formSchema = z.object({
@@ -75,7 +70,7 @@ export const Register = () => {
           </p>
           <Separator />
           <div className="w-full text-center">
-            <Link to="/login" className="text-primary">
+            <Link to={routes.login} className="text-primary">
               Обратно към вход
             </Link>
           </div>
@@ -86,7 +81,7 @@ export const Register = () => {
     return (
       <form
         onSubmit={form.handleSubmit((values) => registration.mutate(values))}
-        className="flex w-sm flex-col gap-4"
+        className="flex w-full max-w-sm flex-col gap-4"
       >
         {form.formState.errors.root && (
           <div className="text-destructive text-center text-sm">
@@ -126,25 +121,19 @@ export const Register = () => {
   };
 
   return (
-    <div className="flex min-h-svh w-full items-center justify-center">
-      <Card className="w-[60%] max-w-[600px] min-w-[400px]">
-        <CardHeader className="place-items-center gap-1 p-6">
-          <img src="logo.svg" alt="logo-image" className="w-12" />
-          <CardTitle className="text-3xl font-semibold">Регистрация</CardTitle>
-        </CardHeader>
-        <CardContent className="flex w-full justify-center">
-          {renderContent()}
-        </CardContent>
-        <CardFooter className="mt-4 flex items-center justify-center">
-          <span className="text-center">
-            Имате акаунт?{' '}
-            <Link to="/login" className="text-primary text-center">
-              Влезте
-            </Link>
-          </span>
-        </CardFooter>
-      </Card>
-    </div>
+    <AccountFormCard
+      title="Регистрация"
+      footer={
+        <span>
+          Имате акаунт?{' '}
+          <Link to={routes.login} className="text-primary">
+            Влезте
+          </Link>
+        </span>
+      }
+    >
+      {renderContent()}
+    </AccountFormCard>
   );
 };
 
