@@ -78,3 +78,75 @@ export interface ScanResult {
   purchaseDate?: string | null;
   purchases?: ScannedPurchase[] | null;
 }
+
+// GET /products/{id}/prices: a product's price history and verdict figures.
+// Every price is a unit price in EUR, per `unit`.
+export type PriceUnit = 'KILOGRAM' | 'LITER' | 'PIECE';
+
+// One purchase's unit price, with where and when it was paid.
+export interface PriceRef {
+  purchaseId: string;
+  unitPriceEur: number;
+  store: Store | null;
+  date: string;
+}
+
+export interface PriceStats {
+  // Comparable purchases the figures come from, and how many of those have a
+  // quantity the legacy migration assumed to be 1.
+  count: number;
+  assumedCount: number;
+  // The median.
+  typicalUnitPriceEur: number;
+  lowest: PriceRef;
+  last: PriceRef;
+  usualStore: Store | null;
+}
+
+export interface StorePrice {
+  store: Store;
+  count: number;
+  typicalUnitPriceEur: number;
+  lowestUnitPriceEur: number;
+  last: PriceRef;
+}
+
+// One dot on the history graph. `storeId` matches a `stores[].store.id`.
+export interface PricePoint {
+  purchaseId: string;
+  date: string;
+  unitPriceEur: number;
+  storeId: string | null;
+  quantityAssumed: boolean;
+}
+
+export interface PricePurchase {
+  id: string;
+  date: string;
+  store: Store | null;
+  // The line total, before the discount.
+  priceEur: number;
+  discountAmountEur: number;
+  quantity: number | null;
+  quantityUnit: QuantityUnit | null;
+  quantityAssumed: boolean;
+  // Null without a usable quantity.
+  unitPriceEur: number | null;
+  unit: PriceUnit | null;
+  // Whether the figures include this purchase.
+  comparable: boolean;
+}
+
+export interface ProductPrices {
+  product: Product;
+  // Null when no purchase has a usable quantity.
+  unit: PriceUnit | null;
+  // Null when no purchase is comparable.
+  stats: PriceStats | null;
+  // Cheapest typical price first.
+  stores: StorePrice[];
+  // Comparable purchases, oldest first.
+  series: PricePoint[];
+  // Every purchase, newest first.
+  purchases: PricePurchase[];
+}

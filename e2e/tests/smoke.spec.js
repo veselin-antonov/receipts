@@ -149,6 +149,14 @@ test('finds a saved product by search, with its last price, store and date', asy
   await result.click();
   await expect(page).toHaveURL(/\/products\/[0-9a-f]+$/);
   await expect(page.getByRole('heading', { name: 'E2E Прясно мляко' })).toBeVisible();
+  // The verdict first, then the graph and the purchase, all from the api.
+  const verdict = page.getByRole('region', { name: 'Оценка на цената' });
+  await expect(verdict).toContainText('Обичайна цена');
+  await expect(verdict).toContainText('E2E Маркет');
+  await expect(
+    page.getByRole('group', { name: 'Графика на цената за единица във времето' })
+  ).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Покупки' })).toContainText('23.09.2026');
 
   // Back to the same search, from the URL's ?q=.
   await page.getByRole('link', { name: 'Към търсенето' }).click();
@@ -196,8 +204,12 @@ test.describe('on a 360px phone', () => {
 
   test('a product page fits the width', async () => {
     await page.goto('/search?q=e2e');
-    await page.getByRole('list', { name: 'Резултати' }).getByRole('link').first().click();
+    await page
+      .getByRole('list', { name: 'Резултати' })
+      .getByRole('link', { name: /E2E Прясно мляко/ })
+      .click();
     await expect(page).toHaveURL(/\/products\//);
+    await expect(page.getByRole('region', { name: 'Оценка на цената' })).toBeVisible();
 
     expect(await horizontalOverflow(page)).toBe(0);
   });

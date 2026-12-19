@@ -219,6 +219,18 @@ describe('Search', () => {
 
   it('goes back to the same search from a product', async () => {
     searchApi(() => HttpResponse.json([milk]));
+    server.use(
+      http.get('/api/products/p1/prices', () =>
+        HttpResponse.json({
+          product: { id: 'p1', name: 'Прясно мляко', iconID: null },
+          unit: null,
+          stats: null,
+          stores: [],
+          series: [],
+          purchases: [],
+        })
+      )
+    );
     const user = userEvent.setup();
     renderSearch();
     await user.type(

@@ -9,6 +9,14 @@ const eurFormatter = new Intl.NumberFormat('bg-BG', {
   currency: 'EUR',
 });
 
+const amountFormatter = new Intl.NumberFormat('bg-BG', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+// "2,40": an amount without the currency, for a graph's axis.
+export const formatAmount = (amount: number) => amountFormatter.format(amount);
+
 export const formatEur = (amount: unknown) =>
   typeof amount === 'number' && Number.isFinite(amount)
     ? eurFormatter.format(amount)
@@ -69,4 +77,15 @@ export const formatQuantity = (
   return typeof quantity === 'number' && Number.isFinite(quantity) && label
     ? `${quantityFormatter.format(quantity)} ${label}`
     : '';
+};
+
+// "2,49 € / кг". A unit price is per kilogram, litre or piece (one package,
+// whatever its size); without a unit, the amount alone.
+export const formatUnitPrice = (
+  amount: number | null | undefined,
+  unit: string | null | undefined
+) => {
+  const price = formatEur(amount);
+  const label = QUANTITY_UNITS.find((u) => u.value === unit)?.label;
+  return price && label ? `${price} / ${label}` : price;
 };
