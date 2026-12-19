@@ -2,8 +2,8 @@ import { Loader2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 
+import { AccountMessageCard } from '@/components/auth/AccountCards';
 import { buttonVariants } from '@/components/ui/button-variants';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ApiError } from '@/lib/api';
 import { useVerification } from '@/lib/queries';
 import { routes } from '@/lib/routes';
@@ -105,14 +105,7 @@ const VerifyAccountRequest = ({ queryString }: { queryString: string }) => {
   const view = VIEWS[verificationStatus];
 
   return (
-    <Card className="mx-auto my-10 w-[90%] max-w-[600px] px-6 py-5 sm:mt-24 sm:min-w-[400px] sm:px-12">
-      <CardHeader>
-        <CardTitle className="text-center">{view.title}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center gap-6">
-        {view.body}
-      </CardContent>
-    </Card>
+    <AccountMessageCard title={view.title}>{view.body}</AccountMessageCard>
   );
 };
 

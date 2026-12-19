@@ -6,16 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { z } from 'zod';
 
+import { AccountFormCard } from '@/components/auth/AccountCards';
 import FormInput from '@/components/forms/form-input';
 import PasswordInput from '@/components/forms/password-input';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { ApiError, apiFetch, jsonBody } from '@/lib/api';
 import { routes } from '@/lib/routes';
@@ -127,25 +121,19 @@ export const Register = () => {
   };
 
   return (
-    <div className="flex min-h-svh w-full items-center justify-center p-4">
-      <Card className="w-full max-w-[600px] sm:w-[60%] sm:min-w-[400px]">
-        <CardHeader className="place-items-center gap-1 p-6">
-          <img src="logo.svg" alt="logo-image" className="w-12" />
-          <CardTitle className="text-3xl font-semibold">Регистрация</CardTitle>
-        </CardHeader>
-        <CardContent className="flex w-full justify-center">
-          {renderContent()}
-        </CardContent>
-        <CardFooter className="mt-4 flex items-center justify-center">
-          <span className="text-center">
-            Имате акаунт?{' '}
-            <Link to={routes.login} className="text-primary text-center">
-              Влезте
-            </Link>
-          </span>
-        </CardFooter>
-      </Card>
-    </div>
+    <AccountFormCard
+      title="Регистрация"
+      footer={
+        <span>
+          Имате акаунт?{' '}
+          <Link to={routes.login} className="text-primary">
+            Влезте
+          </Link>
+        </span>
+      }
+    >
+      {renderContent()}
+    </AccountFormCard>
   );
 };
 
