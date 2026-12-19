@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { z } from 'zod';
 
@@ -17,6 +18,7 @@ import {
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { ApiError, apiFetch, jsonBody } from '@/lib/api';
+import { useErrorMessage } from '@/lib/useErrorMessage';
 
 const formSchema = z.object({
   email: z.email(),
@@ -26,17 +28,14 @@ const formSchema = z.object({
 
 type RegisterValues = z.infer<typeof formSchema>;
 
-const GENERIC_ERROR =
-  'Възникна грешка при регистрацията. Моля опитайте отново.';
-
-// The register endpoint sends no error code or readable reason, so a
-// rejected request (400) and anything else get their own fixed text.
-const registrationErrorMessage = (error: Error) =>
-  error instanceof ApiError && error.status === 400
-    ? 'Възникна грешка при регистрацията'
-    : GENERIC_ERROR;
+// The register endpoint sends no error code yet (C17), so a rejected request
+// (400) is told apart by its status.
+const isRejected = (error: Error) =>
+  error instanceof ApiError && error.status === 400;
 
 export const Register = () => {
+  const { t } = useTranslation('auth');
+  const errorMessage = useErrorMessage();
   const form = useForm<RegisterValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -54,7 +53,11 @@ export const Register = () => {
     onError: (error) => {
       console.error('Error:', error);
       // A form-level error, shown above the fields
-      form.setError('root', { message: registrationErrorMessage(error) });
+      form.setError('root', {
+        message: isRejected(error)
+          ? t('registrationRejected')
+          : errorMessage(error, t('registrationFailed')),
+      });
     },
   });
 

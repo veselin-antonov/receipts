@@ -65,8 +65,16 @@ Releases up to 0.0.6 were separate; their notes are in
 - **Account verification no longer spins forever:** when the request fails on
   the network, or the server answers 429, the page shows the error state and
   the button for a new link. Only a 400-409 says the link is expired or invalid
-- A login that fails on the network shows the generic error message in
-  Bulgarian instead of the browser's English one
+- A login that fails on the network says, in Bulgarian, that there is no
+  connection to the server, instead of the browser's English message
+- **Error messages in Bulgarian, chosen by the api's error code:** a failed
+  request no longer shows the server's English `detail` (the purchases list
+  did). The message comes from the error code, or says there is no connection,
+  or is the screen's own line; the detail goes to the browser console at debug
+  level. The receipt scan shows the text for `RECEIPT_PARSING_ERROR`
+- **Translation catalog:** on-screen texts move into a typed catalog
+  (react-i18next, `src/i18n/`), starting with the error messages; the rest
+  follows as screens are worked on
 - A 401 while saving a purchase or scanning a receipt signs the user out, as
   one while loading data already did
 - The product field and the discount checkbox in the new purchase form, and

@@ -1,5 +1,6 @@
 import { ChevronRight, Cookie, Search as SearchIcon } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -10,6 +11,7 @@ import { formatDate, formatEur } from '@/lib/format';
 import { useProductSearch } from '@/lib/queries';
 import type { ProductSearchResult } from '@/lib/types';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
+import { useErrorMessage } from '@/lib/useErrorMessage';
 import { cn } from '@/lib/utils';
 
 // Short enough to feel like every keystroke, long enough that a quick typist
@@ -55,6 +57,8 @@ const ResultRow = ({ product }: { product: ProductSearchResult }) => (
 );
 
 const Results = ({ query }: { query: string }) => {
+  const { t } = useTranslation('search');
+  const errorMessage = useErrorMessage();
   const {
     data: results,
     isPending,
@@ -72,8 +76,10 @@ const Results = ({ query }: { query: string }) => {
   if (error) {
     return (
       <Alert variant="destructive">
-        <AlertTitle>Неуспешно търсене</AlertTitle>
-        <AlertDescription>Опитайте отново след малко.</AlertDescription>
+        <AlertTitle>{t('failed')}</AlertTitle>
+        <AlertDescription>
+          {errorMessage(error, t('tryAgainSoon'))}
+        </AlertDescription>
       </Alert>
     );
   }

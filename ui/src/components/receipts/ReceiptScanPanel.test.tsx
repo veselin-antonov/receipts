@@ -206,6 +206,53 @@ describe('ReceiptScanPanel review safety', () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows the error code's text, not the server detail, when a scan fails", async () => {
+    server.use(
+      http.post('/api/receipts/scan', () =>
+        HttpResponse.json(
+          {
+            status: 422,
+            detail: 'Unsupported file type: text/plain',
+            error: 'RECEIPT_PARSING_ERROR',
+          },
+          { status: 422 }
+        )
+      )
+    );
+    const user = userEvent.setup();
+    renderWithClient(<ReceiptScanPanel />);
+    await scan(user);
+
+    expect(
+      await screen.findByText(/касовата бележка не можа да бъде разчетена/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/unsupported file type/i)
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows the screen's own text, not the server detail, when a submit fails", async () => {
+    server.use(
+      http.post('/api/receipts/submit', () =>
+        HttpResponse.json(
+          { status: 500, detail: 'Write concern timeout' },
+          { status: 500 }
+        )
+      )
+    );
+    const user = userEvent.setup();
+    renderWithClient(<ReceiptScanPanel />);
+    await scan(user);
+    await screen.findByText('MILK 1L');
+
+    await user.click(screen.getByRole('button', { name: /запази покупките/i }));
+
+    expect(
+      await screen.findByText('Покупките не бяха запазени. Опитайте отново.')
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/write concern/i)).not.toBeInTheDocument();
+  });
+
   it('submits a comma decimal as a number', async () => {
     const user = userEvent.setup();
     renderWithClient(<ReceiptScanPanel />);
