@@ -42,7 +42,7 @@ export const AppNav = () => {
   return (
     <nav
       aria-label={t('nav.label')}
-      className="bg-background fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:order-first md:border-t-0 md:border-b md:pb-0"
+      className="bg-background fixed inset-x-0 bottom-0 z-40 border-t pb-(--nav-bottom-inset) md:sticky md:top-0 md:order-first md:border-t-0 md:border-b md:pb-0"
     >
       <ul className="mx-auto flex max-w-xl">
         {ITEMS.map(({ to, sections, label, Icon }) => {
@@ -53,7 +53,7 @@ export const AppNav = () => {
                 to={to}
                 aria-current={current ? 'page' : undefined}
                 className={cn(
-                  'text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex h-16 flex-col items-center justify-center gap-1 text-xs outline-hidden focus-visible:ring-[3px] md:h-12 md:flex-row md:gap-2 md:text-sm',
+                  'text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex h-14 flex-col items-center justify-center gap-0.5 text-xs outline-hidden focus-visible:ring-[3px] md:h-12 md:flex-row md:gap-2 md:text-sm',
                   current && 'text-primary hover:text-primary font-medium'
                 )}
               >
