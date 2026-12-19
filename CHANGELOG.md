@@ -68,11 +68,18 @@ Releases up to 0.0.6 were separate; their notes are in
 - **Installable to the home screen:** a web app manifest with icons from the
   logo lets a phone add Receipts as an app that opens without the browser bar.
   It needs a connection, as before
+- **A product page that answers "is this a good price?":** tapping a search
+  result shows the typical (median) price, the lowest and the last price with
+  store and date, the usual store and each store's typical price, all per
+  kilogram, litre or piece. Below it, a graph of unit prices over time, one
+  dot per purchase coloured by store (tap a dot for its price), and every
+  purchase, newest first. Old purchases whose quantity was assumed are marked.
+  The page loads by the id in its link, so a new tab or a shared link works,
+  and an unknown product shows "not found"
 - **The app opens on search:** after login, the first page is a search box.
   Typing a product's name lists the matching products as you type, each with
   the last price paid, the store and the date; products never bought say so.
-  Tapping one opens its product page, which for now only names it. Purchases
-  stay one link away. The page fits a 360px-wide phone screen
+  Tapping one opens its product page. Purchases stay one link away. The page fits a 360px-wide phone screen
 - **Account verification no longer spins forever:** when the request fails on
   the network, or the server answers 429, the page shows the error state and
   the button for a new link. Only a 400-409 says the link is expired or invalid

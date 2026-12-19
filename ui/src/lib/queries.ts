@@ -15,6 +15,7 @@ import type {
   NewPurchase,
   Page,
   Product,
+  ProductPrices,
   ProductSearchResult,
   Purchase,
   ScanResult,
@@ -25,6 +26,8 @@ export const queryKeys = {
   authStatus: ['auth', 'status'] as const,
   products: ['products'] as const,
   productSearch: (query: string) => ['products', 'search', query] as const,
+  productPrices: (productId: string) =>
+    ['products', productId, 'prices'] as const,
   stores: ['stores'] as const,
   purchases: ['purchases'] as const,
   purchasesPage: (params: PurchasesPageParams) =>
@@ -58,6 +61,18 @@ export const useProductSearch = (query: string) => {
     placeholderData: keepPreviousData,
   });
 };
+
+// A product's price history and verdict figures. Under the products key, so
+// saving a purchase refetches it.
+export const useProductPrices = (productId: string) =>
+  useQuery({
+    queryKey: queryKeys.productPrices(productId),
+    queryFn: ({ signal }) =>
+      apiFetchJson<ProductPrices>(
+        `products/${encodeURIComponent(productId)}/prices`,
+        { signal }
+      ),
+  });
 
 export const useStores = () =>
   useQuery({

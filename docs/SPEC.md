@@ -291,8 +291,10 @@ Requirements to consider F1 done:
 
 **Status:** search (F2.1) exists: `GET /api/products/search` and the search
 page the app opens on after login, which shows each match's last price, store
-and date. The product page (F2.2–F2.4) and offline use (F2.5) do not exist
-yet. This is the product.
+and date. Tapping a match opens its product page (`/products/{id}`): the
+verdict figures (F2.2), then a graph of unit prices over time and every
+purchase (F2.4). The shelf-price check (F2.3) and offline use (F2.5) do not
+exist yet. This is the product.
 
 #### F2.1 Search
 

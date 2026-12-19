@@ -4,6 +4,7 @@ import {
   formatDate,
   formatEur,
   formatQuantity,
+  formatUnitPrice,
   parseDecimal,
   toIsoDate,
 } from '@/lib/format';
@@ -88,5 +89,21 @@ describe('formatQuantity', () => {
   it('renders nothing for a purchase without a quantity', () => {
     expect(formatQuantity(null, null)).toBe('');
     expect(formatQuantity(1, 'BUSHEL')).toBe('');
+  });
+});
+
+describe('formatUnitPrice', () => {
+  it('names what the price is per', () => {
+    expect(normalizeSpaces(formatUnitPrice(2.4949, 'KILOGRAM'))).toBe(
+      '2,49 € / кг'
+    );
+    expect(normalizeSpaces(formatUnitPrice(1.45, 'PIECE'))).toBe(
+      '1,45 € / бр.'
+    );
+  });
+
+  it('renders the amount alone without a unit, and nothing without an amount', () => {
+    expect(normalizeSpaces(formatUnitPrice(1.45, null))).toBe('1,45 €');
+    expect(formatUnitPrice(null, 'LITER')).toBe('');
   });
 });

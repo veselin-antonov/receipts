@@ -96,7 +96,7 @@ Every text the user reads comes from the translation catalog through
 literal in a component, a Zod message included.
 
 - The catalog is TypeScript in `src/i18n/locales/bg/`, one file and namespace
-  per area (`auth`, `errors`, `purchases`, `receipts`, `search`), listed in
+  per area (`auth`, `errors`, `product`, `purchases`, `receipts`, `search`), listed in
   its `index.ts`. Texts shared by several screens go in `common`, the default
   namespace. Keys are typed: one that does not exist fails the typecheck.
 - Bulgarian is the only language for now. Resources are bundled and load
