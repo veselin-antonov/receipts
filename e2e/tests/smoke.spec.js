@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { horizontalOverflow } from './support/layout.js';
 
 // One user's first session, through the real ui, nginx, api, MongoDB and
 // MailHog. OpenAI is a stub (e2e/openai-stub) that answers every scan with the
@@ -79,6 +80,9 @@ test('opens an empty purchase list', async () => {
 });
 
 test('scans a receipt, reviews it and saves both rows', async () => {
+  await page.getByRole('navigation').getByRole('link', { name: 'Добави' }).click();
+  await expect(page).toHaveURL(/\/add$/);
+
   await page.locator('#receipt-file').setInputFiles('fixtures/receipt.pdf');
   await page.getByRole('button', { name: 'Сканирай' }).click();
 
@@ -90,11 +94,14 @@ test('scans a receipt, reviews it and saves both rows', async () => {
 
   await page.getByRole('button', { name: 'Запази покупките' }).click();
 
+  // Saved purchases are shown in the list, newest first.
+  await expect(page).toHaveURL(/\/purchases$/);
   await expect(page.getByRole('cell', { name: 'E2E Прясно мляко' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'E2E Банани' })).toBeVisible();
 });
 
 test('adds a purchase by hand', async () => {
+  await page.getByRole('navigation').getByRole('link', { name: 'Добави' }).click();
   await page.getByRole('button', { name: 'Нова Покупка' }).click();
   const dialog = page.getByRole('dialog', { name: 'Нова покупка' });
 
@@ -115,6 +122,7 @@ test('adds a purchase by hand', async () => {
   await dialog.getByRole('button', { name: 'Submit' }).click();
 
   await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/\/purchases$/);
   await expect(page.getByRole('cell', { name: 'E2E Хляб' })).toBeVisible();
 });
 
@@ -148,4 +156,61 @@ test('finds a saved product by search, with its last price, store and date', asy
     'e2e прясно мляко'
   );
   await expect(result).toBeVisible();
+});
+
+test.describe('on a 360px phone', () => {
+  test.beforeAll(async () => {
+    await page.setViewportSize({ width: 360, height: 740 });
+  });
+
+  test('the navigation is a tab bar along the bottom that switches pages', async () => {
+    await page.goto('/search');
+    const nav = page.getByRole('navigation', { name: 'Основна навигация' });
+    const box = await nav.boundingBox();
+    expect(box.y + box.height).toBe(740);
+
+    await nav.getByRole('link', { name: 'Покупки' }).click();
+    await expect(page).toHaveURL(/\/purchases$/);
+    await nav.getByRole('link', { name: 'Добави' }).click();
+    await expect(page).toHaveURL(/\/add$/);
+    await nav.getByRole('link', { name: 'Търсене' }).click();
+    await expect(page).toHaveURL(/\/search$/);
+  });
+
+  test('purchases are a list, not a table', async () => {
+    await page.goto('/purchases');
+
+    const list = page.getByRole('list', { name: 'Покупки' });
+    await expect(list.getByRole('listitem').filter({ hasText: 'E2E Хляб' })).toBeVisible();
+    await expect(page.getByRole('table')).toHaveCount(0);
+  });
+
+  for (const path of ['/search', '/add', '/purchases']) {
+    test(`${path} fits the width with no horizontal scroll`, async () => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+      expect(await horizontalOverflow(page)).toBe(0);
+    });
+  }
+
+  test('a product page fits the width', async () => {
+    await page.goto('/search?q=e2e');
+    await page.getByRole('list', { name: 'Резултати' }).getByRole('link').first().click();
+    await expect(page).toHaveURL(/\/products\//);
+
+    expect(await horizontalOverflow(page)).toBe(0);
+  });
+
+  test('the manual entry dialog fits the width', async () => {
+    await page.goto('/add');
+    await page.getByRole('button', { name: 'Нова Покупка' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Нова покупка' });
+    await expect(dialog).toBeVisible();
+
+    const box = await dialog.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+    expect(await horizontalOverflow(page)).toBe(0);
+  });
 });

@@ -9,6 +9,7 @@ import { Spinner } from '@/components/ui/spinner';
 import StoreIcon from '@/components/ui/store-icon';
 import { formatDate, formatEur } from '@/lib/format';
 import { useProductSearch } from '@/lib/queries';
+import { routes } from '@/lib/routes';
 import type { ProductSearchResult } from '@/lib/types';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useErrorMessage } from '@/lib/useErrorMessage';
@@ -35,7 +36,7 @@ const LastPurchase = ({
 const ResultRow = ({ product }: { product: ProductSearchResult }) => (
   <li>
     <Link
-      to={`/products/${product.id}`}
+      to={routes.product(product.id)}
       state={{ name: product.name }}
       className="hover:bg-accent focus-visible:bg-accent flex items-center gap-3 rounded-md px-3 py-3 outline-hidden"
     >
@@ -128,16 +129,8 @@ export const Search = () => {
   const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-xl flex-col gap-4 px-4 py-6">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Търсене</h1>
-        <Link
-          to="/purchases"
-          className="text-primary text-sm underline-offset-4 hover:underline"
-        >
-          Покупки
-        </Link>
-      </div>
+    <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-6">
+      <h1 className="text-2xl font-semibold">Търсене</h1>
       <div className="relative">
         <SearchIcon className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2" />
         <Input

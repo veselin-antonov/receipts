@@ -86,7 +86,7 @@ export const Register = () => {
     return (
       <form
         onSubmit={form.handleSubmit((values) => registration.mutate(values))}
-        className="flex w-sm flex-col gap-4"
+        className="flex w-full max-w-sm flex-col gap-4"
       >
         {form.formState.errors.root && (
           <div className="text-destructive text-center text-sm">
@@ -126,8 +126,8 @@ export const Register = () => {
   };
 
   return (
-    <div className="flex min-h-svh w-full items-center justify-center">
-      <Card className="w-[60%] max-w-[600px] min-w-[400px]">
+    <div className="flex min-h-svh w-full items-center justify-center p-4">
+      <Card className="w-full max-w-[600px] sm:w-[60%] sm:min-w-[400px]">
         <CardHeader className="place-items-center gap-1 p-6">
           <img src="logo.svg" alt="logo-image" className="w-12" />
           <CardTitle className="text-3xl font-semibold">Регистрация</CardTitle>

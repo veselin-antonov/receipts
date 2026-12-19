@@ -33,7 +33,7 @@ const SendVerification = () => {
   };
 
   return (
-    <Card className="mx-auto my-10 w-[90%] max-w-[600px] min-w-[400px] px-12 py-5 sm:mt-24">
+    <Card className="mx-auto my-10 w-[90%] max-w-[600px] px-6 py-5 sm:mt-24 sm:min-w-[400px] sm:px-12">
       <CardHeader>
         <CardTitle className="text-center">Изпращане на нов линк</CardTitle>
       </CardHeader>

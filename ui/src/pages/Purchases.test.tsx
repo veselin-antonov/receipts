@@ -1,24 +1,17 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthProvider } from '@/components/auth/AuthContext';
 import { PrivateRoute } from '@/components/auth/PrivateRoute';
 import type { Page, Purchase } from '@/lib/types';
+import { PHONE_QUERY } from '@/lib/useMediaQuery';
 import { Purchases } from '@/pages/Purchases';
 import { authStatus } from '@/test/handlers';
 import { renderWithClient } from '@/test/render';
 import { server } from '@/test/server';
-
-vi.mock('@/components/forms/new-purchase-dialog', () => ({
-  default: () => <div data-testid="new-purchase-dialog" />,
-}));
-
-vi.mock('@/components/receipts/ReceiptScanPanel', () => ({
-  default: () => <div data-testid="receipt-scan-panel" />,
-}));
 
 const purchase = (id: string, overrides: Partial<Purchase> = {}): Purchase => ({
   id,
@@ -226,5 +219,59 @@ describe('Purchases', () => {
     expect(screen.queryByText('Продукт on page 1')).not.toBeInTheDocument();
     releasePageTwo();
     expect(await screen.findByText('Продукт on page 2')).toBeInTheDocument();
+  });
+
+  describe('on a phone', () => {
+    // A window narrower than the md breakpoint: only the phone query matches.
+    const stubPhoneWindow = () =>
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === PHONE_QUERY,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('lists each purchase as lines, not a six-column table', async () => {
+      stubPhoneWindow();
+      purchasesApi(() =>
+        HttpResponse.json(
+          page([
+            purchase('1', {
+              priceEur: 2.49,
+              quantity: 0.742,
+              quantityUnit: 'KILOGRAM',
+              discountAmountEur: 0.3,
+              date: '2025-10-27',
+            }),
+          ])
+        )
+      );
+
+      renderPurchases();
+
+      const list = await screen.findByRole('list', { name: 'Покупки' });
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+      const item = within(list).getByRole('listitem');
+      expect(item).toHaveTextContent('Продукт 1');
+      expect(item).toHaveTextContent('Lidl');
+      expect(item).toHaveTextContent('27.10.2025');
+      expect(item).toHaveTextContent('0,742 кг');
+      expect(item).toHaveTextContent('Намаление');
+      expect(
+        within(item).getByText((text) => text.replace(/\s/g, ' ') === '2,49 €')
+      ).toBeInTheDocument();
+    });
+
+    it('says when there are no purchases', async () => {
+      stubPhoneWindow();
+      purchasesApi(() => HttpResponse.json(page([], 0, 0)));
+
+      renderPurchases();
+
+      expect(
+        await screen.findByText('Няма намерени покупки.')
+      ).toBeInTheDocument();
+    });
   });
 });

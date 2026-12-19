@@ -2,4 +2,10 @@
 // namespace is looked up here.
 export const common = {
   tryAgainLater: 'Моля, опитайте отново по-късно.',
+  nav: {
+    label: 'Основна навигация',
+    search: 'Търсене',
+    add: 'Добави',
+    purchases: 'Покупки',
+  },
 };

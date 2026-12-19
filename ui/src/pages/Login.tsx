@@ -11,8 +11,8 @@ import {
 
 export const Login = () => {
   return (
-    <div className="flex min-h-svh w-full items-center justify-center">
-      <Card className="w-[60%] max-w-[600px] min-w-[400px]">
+    <div className="flex min-h-svh w-full items-center justify-center p-4">
+      <Card className="w-full max-w-[600px] sm:w-[60%] sm:min-w-[400px]">
         <CardHeader className="place-items-center gap-1 p-6">
           <img src="logo.svg" alt="logo-image" className="w-12" />
           <CardTitle className="text-3xl font-semibold">Влизане</CardTitle>
