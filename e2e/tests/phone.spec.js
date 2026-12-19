@@ -8,18 +8,21 @@ import { horizontalOverflow } from './support/layout.js';
 
 test.use({ viewport: { width: 360, height: 740 } });
 
-// Not /verify: every visit spends one of the address's verification attempts,
-// which the specs' accounts need. It uses the same card as
-// /resend-verification.
 const SIGNED_OUT_PAGES = [
   ['/login', 'Влизане'],
   ['/register', 'Регистрация'],
   ['/resend-verification', 'Изпращане на нов линк'],
   ['/not-verified', 'Профилът не е потвърден'],
+  ['/verify?token=expired', 'Потвърждението е неуспешно!'],
 ];
 
 for (const [path, title] of SIGNED_OUT_PAGES) {
   test(`${path} fits a 360px screen with no horizontal scroll`, async ({ page }) => {
+    // /verify sends its link to the api when it opens. The api allows a few
+    // verification attempts an hour per address, and the other specs' accounts
+    // need them, so here the browser answers that request itself: the link
+    // is expired.
+    await page.route('**/api/users/verify**', (route) => route.fulfill({ status: 400 }));
     await page.goto(path);
     await expect(page.getByText(title, { exact: true }).first()).toBeVisible();
 
