@@ -33,6 +33,7 @@ test('the web app manifest is linked and its icons are served', async ({ page, r
 
   const response = await request.get(href);
   expect(response.ok()).toBe(true);
+  expect(response.headers()['content-type']).toContain('application/manifest+json');
   const manifest = await response.json();
   expect(manifest).toMatchObject({ name: 'Receipts', display: 'standalone', start_url: '/' });
 

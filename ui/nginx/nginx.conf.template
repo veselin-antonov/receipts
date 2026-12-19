@@ -47,6 +47,13 @@ server {
         try_files $uri =404;
     }
 
+    # The web app manifest. nginx's mime.types has no entry for .webmanifest,
+    # so it would go out as application/octet-stream.
+    location ~* \.webmanifest$ {
+        types { application/manifest+json webmanifest; }
+        try_files $uri =404;
+    }
+
     # SPA routing - serve index.html for all other routes
     location / {
         try_files $uri $uri/ /index.html;
